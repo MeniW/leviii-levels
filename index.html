@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>רמות כניסה ביטקוין</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Frank+Ruhl+Libre:wght@700;900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script>
+  try { if (localStorage.getItem("btcTheme") === "light") document.documentElement.dataset.theme = "light"; } catch (e) {}
+</script>
+<style>
+:root{
+  --bg:#e9e6dd; --surface:#ffffff; --ink:#0f1412; --muted:#47524e; --faint:#5f6965; --line:#c9c2b2; --tint:#efebe2;
+  --band:#14211e; --band-ink:#f4f1ea; --band-muted:#a9b8b2;
+  --accent:#08626a; --short:#a3311f; --long:#156b40; --warn:#8a5600;
+  --shadow:0 1px 2px rgba(20,25,23,.08),0 4px 14px rgba(20,25,23,.05);
+  --short-soft:#f6e3de; --long-soft:#e0efe6; --warn-soft:#f5ead2;
+  --font-body:"Assistant","Segoe UI","Arial Hebrew",Arial,sans-serif;
+  --font-head:"Frank Ruhl Libre","Times New Roman",serif;
+  --font-num:"IBM Plex Mono",ui-monospace,"Cascadia Mono",Menlo,monospace;
+}
+:root[data-theme="dark"]{
+  --bg:#0d1110; --surface:#141a18; --ink:#e9eeec; --muted:#97a5a0; --faint:#84918c; --line:#2b3633; --tint:#1b2321;
+  --shadow:none;
+  --band:#08100e; --band-ink:#e9eeec; --band-muted:#8fa09a;
+  --accent:#5cc2c9; --short:#ef8069; --long:#63c693; --warn:#e2b04f;
+  --short-soft:#3a201b; --long-soft:#16301f; --warn-soft:#352a12; color-scheme:dark;
+}
+.theme{display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid rgba(255,255,255,.22);color:var(--band-ink);border-radius:999px;padding:3px 12px;font-size:.86rem;font-weight:700}
+.theme:hover{background:rgba(255,255,255,.08)}
+.scrim{position:fixed;inset:0;background:rgba(5,10,8,.45);z-index:20}
+.drawer{position:fixed;top:0;bottom:0;inset-inline-start:0;width:min(360px,92vw);z-index:21;background:var(--surface);color:var(--ink);
+  border-inline-end:1px solid var(--line);box-shadow:0 0 40px rgba(0,0,0,.35);padding:18px 20px 30px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+.dr-head{display:flex;justify-content:space-between;align-items:center}
+.dr-head h2{font-family:var(--font-head);font-size:1.5rem;font-weight:900}
+.dr-x{border:1px solid var(--line);color:var(--ink);background:var(--tint);width:34px;height:34px;padding:0;border-radius:50%}
+.dr-lede{color:var(--muted);font-size:.92rem}
+.dr-group{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:14px}
+.dr-group h3{font-size:1rem;font-weight:800}
+.slide{display:flex;flex-direction:column;gap:6px;font-size:.92rem;font-weight:600}
+.slide>span{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.slide output{font-weight:700;color:var(--accent)}
+.slide output .num{font-weight:600}
+.slide input[type=range]{width:100%;padding:0;border:0;background:transparent;accent-color:var(--accent);height:26px}
+.slide select{width:100%}
+.dr-help{font-size:.84rem;color:var(--muted)}
+.dr-reset{align-self:flex-start;font-size:.88rem}
+.custom{margin-top:12px;background:var(--warn-soft);color:var(--ink);border-inline-start:4px solid var(--warn);border-radius:8px;padding:8px 12px;font-size:.95rem}
+.custom button{margin-inline-start:8px;font-size:.85rem;padding:2px 10px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}.dot{animation:none!important}}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:17px;line-height:1.55}
+h1,h2,h3,p{margin:0}
+a{color:var(--accent)}
+.glue{white-space:nowrap}
+.num{font-family:var(--font-num);direction:ltr;unicode-bidi:isolate;display:inline-block;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)} .small{font-size:.88rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+
+.top{position:sticky;top:0;z-index:10;background:var(--band);color:var(--band-ink)}
+.top .in{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:1.02rem;color:var(--band-ink);text-decoration:none}
+.logo{width:26px;height:26px;border-radius:50%;background:#e8a33d;color:#14211e;display:grid;place-items:center;font-weight:800;font-size:.95rem}
+.ticker{display:flex;align-items:baseline;gap:10px}
+.ticker .price{font-size:1.45rem;font-weight:600}
+.chg{font-size:.9rem;font-weight:600}
+.chg.up{color:#7fd3a3} .chg.down{color:#f29a87}
+.chip{display:inline-flex;align-items:center;gap:7px;font-size:.84rem;color:var(--band-muted)}
+.chip.old{color:#f29a87}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--band-muted)}
+.chip.live .dot{background:#7fd3a3;animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+nav{display:flex;gap:2px;margin-inline-start:auto;flex-wrap:wrap}
+nav a{text-decoration:none;color:var(--band-muted);font-weight:600;font-size:.93rem;padding:4px 10px;border-radius:6px}
+nav a:hover{color:var(--band-ink);background:rgba(255,255,255,.08)}
+@media (max-width:760px){nav{display:none}.top .in{gap:4px 14px;padding:8px 14px}.ticker .price{font-size:1.25rem}}
+
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px 60px}
+@media (max-width:760px){.wrap{padding:0 14px 48px}}
+section{padding:46px 0 0;scroll-margin-top:70px}
+.sec-head{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;align-items:baseline;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:20px}
+.sec-num{font-family:var(--font-num);font-size:.9rem;color:var(--faint);grid-row:span 2}
+.sec-head h2{font-family:var(--font-head);font-size:1.75rem;font-weight:900;line-height:1.2}
+.sec-head p{grid-column:2;color:var(--muted);max-width:68ch}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-width:0;box-shadow:var(--shadow)}
+.linkbtn{background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:2px 10px;font:inherit;font-size:.85em;cursor:pointer;margin-inline-start:4px}
+.linkbtn:hover{border-color:var(--accent)}
+.panel h3{font-size:1.08rem;font-weight:800}
+.note{font-size:.86rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
+
+#now{padding-top:34px}
+.kicker{display:flex;align-items:center;gap:10px;font-size:.92rem;color:var(--muted);font-weight:600;margin-bottom:10px}
+.kicker .flag{display:inline-block;padding:2px 11px;border-radius:999px;font-weight:800;font-size:.84rem;background:var(--tint);color:var(--muted)}
+#now.s-fire .flag,#now.s-near .flag{background:var(--short);color:var(--surface)}
+#now.l-fire .flag,#now.l-near .flag{background:var(--long);color:var(--surface)}
+#now.armed .flag{background:var(--warn-soft);color:var(--warn)}
+.hero{display:grid;grid-template-columns:1fr minmax(260px,330px);gap:28px;align-items:stretch}
+@media (max-width:820px){.hero{grid-template-columns:1fr;gap:18px}}
+.hero-main{display:flex;flex-direction:column;justify-content:center;min-width:0}
+.headline{font-family:var(--font-body);font-weight:800;font-size:clamp(2.1rem,4.6vw,3.4rem);line-height:1.05;letter-spacing:-.01em}
+.headline .s{color:var(--short)} .headline .l{color:var(--long)}
+.hero-sub{font-size:1.2rem;margin-top:12px;max-width:40ch;text-wrap:pretty}
+.hero .num,.stats .num{font-family:var(--font-body);font-weight:700;font-feature-settings:"tnum"}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.stat{display:inline-flex;align-items:baseline;gap:7px;padding:5px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:.92rem;color:var(--muted)}
+.stat b{color:var(--ink);font-size:1.02rem}
+.stat .up{color:var(--long)} .stat .down{color:var(--short)}
+.hero-side{display:flex;flex-direction:column;justify-content:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px 22px;border-top:5px solid var(--line);box-shadow:var(--shadow)}
+#now.s-fire .hero-side,#now.s-near .hero-side,#now.armed.s .hero-side{border-top-color:var(--short)}
+#now.l-fire .hero-side,#now.l-near .hero-side,#now.armed.l .hero-side{border-top-color:var(--long)}
+.hs-label{font-size:.9rem;color:var(--muted);font-weight:700}
+.hs-big{font-family:var(--font-num);font-size:clamp(2.4rem,5vw,3.3rem);font-weight:600;line-height:1;direction:ltr;unicode-bidi:isolate;text-align:start}
+#now.s-fire .hs-big,#now.s-near .hs-big,#now.armed.s .hs-big{color:var(--short)}
+#now.l-fire .hs-big,#now.l-near .hs-big,#now.armed.l .hs-big{color:var(--long)}
+.hs-bar{height:10px;background:var(--tint);border-radius:5px;overflow:hidden}
+.hs-fill{height:100%;width:0;background:var(--muted);border-radius:5px;transition:width .4s}
+#now.s-fire .hs-fill,#now.s-near .hs-fill,#now.armed.s .hs-fill{background:var(--short)}
+#now.l-fire .hs-fill,#now.l-near .hs-fill,#now.armed.l .hs-fill{background:var(--long)}
+.hs-note{font-size:.9rem;color:var(--muted)}
+.err{color:var(--short);font-weight:700;margin-top:10px}
+
+.map{margin:26px 0 8px;padding:8px 0 2px}
+.map-in{position:relative;height:122px}
+.map-band{position:absolute;top:56px;height:6px;border-radius:3px;background:var(--tint)}
+.map-zone{position:absolute;top:56px;height:6px;background:repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 10px)}
+.mk{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;white-space:nowrap;font-size:.82rem;line-height:1.2}
+.mk .tick{width:3px;height:22px;border-radius:2px}
+.mk.lvl{top:6px}
+.mk.lvl.row2{top:-18px}
+.mk.lvl .tick{margin-top:4px}
+.mk.lvl .tag{font-weight:700}
+.mk.short{color:var(--short)} .mk.short .tick{background:var(--short)}
+.mk.long{color:var(--long)} .mk.long .tick{background:var(--long)}
+.mk.px{top:47px;color:var(--ink)}
+.mk.px .ball{width:24px;height:24px;border-radius:50%;background:var(--accent);border:4px solid var(--surface);box-shadow:0 0 0 2px var(--accent)}
+.mk.px .tag{margin-top:5px;font-weight:800;font-size:.95rem}
+.mk.end{top:100px;color:var(--faint);font-size:.76rem}
+.mk .v{font-family:var(--font-num);font-weight:600}
+
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+@media (max-width:760px){.sides{grid-template-columns:1fr}}
+.rule{border-top:5px solid var(--line)}
+.rule.short{border-top-color:var(--short)} .rule.long{border-top-color:var(--long)}
+.rule .head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.rule .tagline{font-size:.82rem;color:var(--muted);font-weight:600}
+.level{font-size:2.1rem;font-weight:600;line-height:1.1}
+.rule.short .level{color:var(--short)} .rule.long .level{color:var(--long)}
+.meter{display:flex;flex-direction:column;gap:5px}
+.meter .track{height:10px;background:var(--tint);border-radius:5px;overflow:hidden}
+.meter .fill{height:100%;width:0;border-radius:5px;background:var(--muted);transition:width .4s}
+.rule.short .meter .fill{background:var(--short)} .rule.long .meter .fill{background:var(--long)}
+.rule.near{box-shadow:0 0 0 3px var(--warn)}
+.pill{display:inline-block;border-radius:999px;padding:1px 12px;font-weight:700;font-size:.88rem;border:1.5px solid currentColor;white-space:nowrap}
+.pill.wait{color:var(--muted)} .pill.armed,.pill.move{color:var(--warn)} .pill.calm{color:var(--accent)}
+.pill.near{color:var(--surface);background:var(--warn);border-color:var(--warn)}
+.pill.fire.short{color:var(--surface);background:var(--short);border-color:var(--short)}
+.pill.fire.long{color:var(--surface);background:var(--long);border-color:var(--long)}
+
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.fact{display:flex;flex-direction:column;gap:2px;padding:12px 16px;border-inline-start:1px solid var(--line)}
+.fact:first-child{border-inline-start:0;padding-inline-start:0}
+.fact span{font-size:.82rem;color:var(--muted)}
+.fact b{font-weight:600;font-size:1.05rem}
+@media (max-width:760px){.facts{grid-template-columns:1fr 1fr}.fact{padding:10px 12px}.fact:nth-child(3){border-inline-start:0;padding-inline-start:0}.fact:nth-child(n+3){border-top:1px solid var(--line)}}
+
+.ctx{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:860px){.ctx{grid-template-columns:1fr}}
+.big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.big .v{font-family:var(--font-num);font-size:2.1rem;font-weight:600;line-height:1.1;direction:ltr;unicode-bidi:isolate}
+.big .u{font-weight:700;font-size:1.05rem}
+.out{color:var(--short)} .in{color:var(--long)}
+.fbars{width:100%;height:110px;display:block}
+.fdates{display:flex;justify-content:space-between;font-size:.8rem;color:var(--faint);margin-top:4px}
+.ladder5{display:grid;grid-template-columns:auto 1fr auto;gap:8px 12px;align-items:center;font-size:.95rem}
+.ladder5 .bar{height:10px;border-radius:5px;background:var(--accent);opacity:.85}
+.ladder5 .bar.soft{opacity:.55}
+.ladder5 b{font-family:var(--font-num);font-weight:600;direction:ltr;unicode-bidi:isolate}
+.callout{background:var(--tint);border-radius:10px;padding:10px 14px;font-size:.95rem}
+
+canvas{width:100%;height:400px;display:block}
+@media (max-width:760px){canvas{height:300px}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 8px;padding-top:12px;border-top:1px solid var(--line)}
+.lg{display:inline-flex;align-items:center;gap:7px;padding:3px 11px;border-radius:999px;background:var(--tint);font-size:.84rem;color:var(--muted);white-space:nowrap}
+.sw{display:inline-block;width:16px;height:0;border-top:3px solid var(--c,var(--muted))}
+.sw.dash{border-top-style:dashed}
+.sw.dot{width:9px;height:9px;border:0;border-radius:50%;background:var(--muted)}
+.tri{font-size:.75rem;line-height:1}
+.sigbox{border-top:1px solid var(--line);padding-top:12px}
+.sigbox h4{margin:0 0 6px;font-size:.92rem;font-weight:800}
+.sigs{display:grid;grid-template-columns:auto auto auto 1fr;align-items:center;gap:0 28px;font-size:.93rem}
+.srow{display:contents}
+.srow>*{padding:7px 0;border-bottom:1px solid var(--line)}
+.srow:last-child>*{border-bottom:0}
+.sbadge{font-weight:800;white-space:nowrap}
+.sbadge.short{color:var(--short)} .sbadge.long{color:var(--long)}
+.swhen{color:var(--muted)}
+.smv{text-align:start;white-space:nowrap}
+.smv b{font-family:var(--font-num);font-weight:600;direction:ltr;unicode-bidi:isolate}
+.smv.with b{color:var(--long)} .smv.against b{color:var(--short)}
+.smv small{color:var(--muted);font-size:.82rem;margin-inline-start:6px}
+@media (max-width:520px){.sigs{grid-template-columns:auto auto 1fr;gap:0 14px}.swhen{display:none!important}}
+.four{display:flex;flex-direction:column;gap:6px;background:var(--tint);border-radius:10px;padding:10px 12px}
+.trade{margin-top:16px;border-top:5px solid var(--line)}
+.trade.on{border-top-color:var(--short)}
+.trade .head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.pill.done{color:var(--surface);background:var(--muted);border-color:var(--muted)}
+.pill.tp{color:var(--surface);background:var(--long);border-color:var(--long)}
+.pill.add{color:var(--surface);background:var(--short);border-color:var(--short)}
+.tl{position:relative;height:74px;margin:4px 8px}
+.tl .rail{position:absolute;top:34px;left:0;right:0;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--long),var(--tint) 45%,var(--tint) 55%,var(--short))}
+.tl .mk{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;font-size:.8rem;line-height:1.2;white-space:nowrap}
+.tl .mk .v{font-family:var(--font-num);font-weight:600}
+.tl .mk.lab{top:0;color:var(--muted)} .tl .mk.lab .tick{width:2px;height:12px;background:var(--muted);margin-top:3px}
+.tl .mk.tp{color:var(--long)} .tl .mk.tp .tick{background:var(--long)}
+.tl .mk.ad{color:var(--short)} .tl .mk.ad .tick{background:var(--short)}
+.tl .mk.now{top:27px;color:var(--ink);font-weight:800}
+.tl .mk.now .ball{width:20px;height:20px;border-radius:50%;background:var(--accent);border:3px solid var(--surface);box-shadow:0 0 0 2px var(--accent)}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:620px){.tgrid{grid-template-columns:1fr}}
+.tcell{display:flex;flex-direction:column;gap:4px;background:var(--tint);border-radius:10px;padding:10px 12px}
+.tcell span{font-size:.84rem;color:var(--muted);font-weight:600}
+.tcell b{font-size:1.25rem}
+.tcell b .num,.tcell small .num{font-family:var(--font-body);font-weight:700}
+.tcell small{color:var(--muted);font-size:.86rem}
+.tcell b.with{color:var(--long)} .tcell b.against{color:var(--short)}
+.fg{grid-column:1/-1;display:grid;grid-template-columns:minmax(220px,280px) 1fr;gap:22px;align-items:center}
+@media (max-width:760px){.fg{grid-template-columns:1fr}}
+.fg-gauge{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.fg-gauge h3{align-self:stretch;text-align:start}
+.fg-gauge svg{width:100%;max-width:240px}
+.fg-now{font-size:1.05rem}
+.fg-now b{font-family:var(--font-num);font-size:2rem;font-weight:600;vertical-align:middle}
+.fg-hist{display:flex;flex-direction:column;gap:8px;min-width:0}
+.fg-bars{width:100%;height:80px;display:block}
+.ctx .wide{grid-column:1/-1}
+.split{display:flex;height:12px;border-radius:6px;overflow:hidden}
+.split .b{background:var(--long)} .split .s{background:var(--short)}
+.stack{display:flex;height:22px;border-radius:6px;overflow:hidden;font-family:var(--font-num);font-size:.78rem;font-weight:600}
+.stack span{display:flex;align-items:center;justify-content:center;color:var(--surface)}
+.stack .tp{background:var(--long)} .stack .ad{background:var(--short)} .stack .ne{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.k{display:inline-block;width:9px;height:9px;border-radius:2px;margin-inline:8px 5px;vertical-align:middle}
+.k.tp{background:var(--long)} .k.ad{background:var(--short)} .k.ne{background:var(--surface);box-shadow:inset 0 0 0 1px var(--muted)}
+.k:first-child{margin-inline-start:0}
+
+.pcbar{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;color:var(--ink);font-weight:600;padding:5px 14px}
+.seg button+button{border-inline-start:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--surface)}
+.seglabel{font-size:.86rem;color:var(--muted);margin-inline-end:8px}
+.pcstats{display:flex;flex-wrap:wrap;gap:6px 26px}
+.pcfact{display:flex;flex-direction:column}
+.pcfact b{font-size:1.1rem;font-weight:600}
+.up{color:var(--long)} .down{color:var(--short)}
+#pc{cursor:crosshair}
+#pcHover{min-height:1.5em}
+#pchart{margin-top:16px;scroll-margin-top:84px}
+
+.tools{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+@media (max-width:900px){.tools{grid-template-columns:1fr}}
+
+.form{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end}
+.form.col{flex-direction:column;align-items:stretch}
+.form label{display:flex;flex-direction:column;font-size:.86rem;color:var(--muted);gap:3px}
+input,select,button{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 9px}
+input{width:8.2em;font-family:var(--font-num);direction:ltr}
+.form.col input,.form.col select{width:100%}
+input.wide{width:9.5em}
+button{cursor:pointer;font-weight:700;border-color:var(--accent);color:var(--accent)}
+button:hover{background:var(--tint)}
+.tablebox{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+table.wide{min-width:640px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:start}
+th{color:var(--muted);font-weight:600;font-size:.84rem}
+td.num{display:table-cell;text-align:right;white-space:nowrap}
+.sum{font-weight:700;font-size:1.05rem}
+.qbox{display:flex;flex-direction:column;gap:12px;background:var(--tint);border-radius:10px;padding:12px 14px}
+.qrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.qlabel{font-weight:700;min-width:6.5em}
+input.big{width:8em;font-size:1.15rem;font-weight:600;padding:6px 10px}
+.qbtns{display:flex;flex-wrap:wrap;gap:6px}
+.qbtn{font-weight:600;font-size:.9rem;padding:4px 11px;border-color:var(--line);color:var(--ink)}
+.qbtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.qhint{flex-basis:100%}
+#pos{margin-top:16px;scroll-margin-top:84px}
+.cyc-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cyc-pill{font-weight:700;font-size:.9rem;border-radius:999px;padding:3px 12px;background:var(--tint);color:var(--ink)}
+.cyc-pill.window{background:var(--warn-soft);color:var(--warn)}
+.cyc-pill.high{background:var(--long-soft);color:var(--long)}
+.cyc-line{position:relative;height:14px;background:var(--tint);border-radius:7px;margin-top:6px}
+.cyc-win{position:absolute;top:0;bottom:0;background:var(--warn);opacity:.55;border-radius:3px}
+.cyc-now{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--accent);border-radius:2px}
+#posTable tr.now td{font-weight:700}
+.mx{--mx-bg:#0b0b0d;--mx-ink:#f4f5f7;--mx-mute:#8b9099;--mx-chip:#24262b;--mx-up:#2ebd85;--mx-down:#f6465d;
+  background:var(--mx-bg);color:var(--mx-ink);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:14px;
+  font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;max-width:640px}
+.mxrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+.mxrow .mx{max-width:none;cursor:pointer;border:2px solid transparent}
+.mxrow .mx.sel{border-color:var(--accent)}
+.mx-err{color:var(--mx-down)}
+.mx-top{display:flex;align-items:baseline;gap:10px}
+.mx-coin{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:6px;background:#f7931a;color:#fff;font-weight:800;align-self:center}
+.mx-sym{font-size:1.6rem;font-weight:800;letter-spacing:.2px}
+.mx-type{font-size:1.15rem;color:var(--mx-ink)}
+.mx-mode{align-self:flex-start;background:var(--mx-chip);color:var(--mx-ink);border-radius:8px;padding:4px 12px;font-size:1.05rem}
+.mx-mode::after{content:" ›";color:var(--mx-mute)}
+.mx-l{display:block;color:var(--mx-mute);font-size:.95rem;border-bottom:1px dashed #4a4e56;width:max-content;max-width:100%}
+.mx-grid .mx-end .mx-l{margin-left:auto}
+.mx-pnl{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.mx-pnl .mx-l{color:var(--mx-ink);font-size:1.05rem}
+.mx-v{font-size:1.6rem;font-weight:500;font-variant-numeric:tabular-nums}
+.mx-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px 12px}
+.mx-grid b{display:block;font-size:1.3rem;font-weight:500;margin-top:4px;font-variant-numeric:tabular-nums}
+.mx-grid .mx-end{text-align:right}
+.mx .up{color:var(--mx-up)} .mx .down{color:var(--mx-down)}
+.mx-track{height:6px;background:var(--mx-chip);border-radius:3px;overflow:hidden}
+.mx-fill{height:100%;width:0;background:var(--mx-down);border-radius:3px}
+.mx-he{margin:0;font-family:var(--font-body);font-size:.92rem;color:var(--mx-ink)}
+.mx-note{color:var(--mx-mute);font-size:.82rem}
+.mx-tips{border-top:1px solid var(--mx-chip);padding-top:10px}
+.mx-tips ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.mx-tips li{display:grid;grid-template-columns:1.6fr 1fr .8fr 1.2fr;gap:8px;align-items:baseline;font-size:.92rem}
+.mx-tips li b{font-weight:600}
+.mx-tips li.mx-note{display:block}
+@media (max-width:520px){.mx-tips li{grid-template-columns:1fr 1fr;font-size:.85rem}}
+@media (max-width:520px){.mx-grid b{font-size:1.05rem}.mx-v{font-size:1.3rem}.mx-sym{font-size:1.3rem}}
+#posEdit summary{cursor:pointer;font-weight:700;color:var(--accent);padding:4px 0}
+#posEdit[open]{display:flex;flex-direction:column;gap:10px}
+.ptitle{font-size:1rem;font-weight:700;margin:6px 0 0}
+#posTable tr.first td{background:var(--tint)}
+
+.finds{display:grid;grid-template-columns:1fr 1fr;gap:30px 40px}
+@media (max-width:760px){.finds{grid-template-columns:1fr}.find table{font-size:.8rem}.find th,.find td{padding:6px 4px}}
+.find{border-top:1px solid var(--ink);padding-top:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.find h3{font-family:var(--font-head);font-size:1.25rem;font-weight:700;line-height:1.3}
+.find.full{grid-column:1/-1}
+.find p{max-width:65ch}
+.bars{display:grid;grid-template-columns:auto 1fr auto;gap:7px 12px;align-items:center;font-size:.93rem}
+.bars .track{height:12px;background:var(--tint);border-radius:3px;overflow:hidden}
+.bars .fill{height:100%;background:var(--muted)}
+.bars .fill.hl{background:var(--accent)}
+ul{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:5px}
+footer{margin-top:44px;font-size:.86rem;color:var(--muted);display:flex;flex-direction:column;gap:4px;border-top:2px solid var(--ink);padding-top:14px}
+footer .disc{color:var(--ink);font-weight:700}
+</style>
+<meta name="robots" content="noindex">
+<style>#pos,#flowCard,.linkbtn{display:none!important}</style>
+<script>const noServer = () => Promise.reject(new Error('no server'));</script>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="brand" href="#now"><span class="logo" aria-hidden="true">₿</span>רמות כניסה</a>
+  <span class="ticker"><span class="price num" id="price">…</span><span class="chg num" id="chg"></span></span>
+  <span class="chip" id="status"><i class="dot"></i><span id="updated">טוען נתונים…</span></span>
+  <nav aria-label="חלקי הדף"><a href="#now">עכשיו</a><a href="#context">ההקשר</a><a href="#chartSec">הגרף</a><a href="#pchart">גרף המחיר</a><a href="#tools">כלים</a></nav>
+  <button type="button" class="theme" id="settingsBtn" aria-controls="drawer" aria-expanded="false">⚙ הגדרות</button>
+  <button type="button" class="theme" id="themeBtn">…</button>
+</div></header>
+
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-label="הגדרות" hidden>
+  <div class="dr-head"><h2>הגדרות</h2><button type="button" class="dr-x" id="drawerClose" aria-label="סגירה">✕</button></div>
+  <p class="dr-lede">כל שינוי מעדכן את כל הדף מיד, ונשמר רק במחשב הזה.</p>
+
+  <div class="dr-group">
+    <h3>הכלל</h3>
+    <label class="slide" for="amt"><span>סכום האישור <output id="amtOut" for="amt"></output></span>
+      <input id="amt" type="range" min="200" max="2000" step="50" value="800"></label>
+    <p class="dr-help">בכמה דולר המחיר צריך לרדת מהשיא (או לעלות מהשפל) כדי שיהיה אות.</p>
+    <label class="slide" for="hours"><span>חלון שיא ושפל <output id="hoursOut" for="hours"></output></span>
+      <input id="hours" type="range" min="4" max="72" step="1" value="24"></label>
+    <p class="dr-help">מכמה שעות אחורה לוקחים את השיא והשפל.</p>
+    <button type="button" class="dr-reset" id="resetRule">חזרה לערכים של לוי8: 800$ ו-24 שעות</button>
+  </div>
+
+  <div class="dr-group">
+    <h3>התראות</h3>
+    <label class="slide" for="sound"><span>מה קורה כשמתקרבים לנקודה</span>
+      <select id="sound"><option value="off">כבויות</option><option value="on">צליל</option><option value="notify">צליל והודעה על המסך</option></select></label>
+    <label class="slide" for="near"><span>להתריע כשנשארו <output id="nearOut" for="near"></output></span>
+      <input id="near" type="range" min="0" max="1000" step="25" value="200"></label>
+    <p class="dr-help">גם הסימון "קרוב" בכרטיסים נקבע לפי המרחק הזה.</p>
+  </div>
+
+  <div class="dr-group">
+    <h3>קרנות הביטקוין</h3>
+    <label class="slide" for="flowDays"><span>ימי מסחר בסיכום <output id="flowDaysOut" for="flowDays"></output></span>
+      <input id="flowDays" type="range" min="1" max="10" step="1" value="3"></label>
+    <p class="dr-help">על כמה ימי מסחר אחרונים לסכם את הכסף שנכנס ויצא.</p>
+  </div>
+</aside>
+
+<main class="wrap">
+
+
+<section id="now">
+  <div class="hero">
+    <div class="hero-main">
+      <p class="kicker"><span class="flag" id="flag">…</span><span id="kicker"></span></p>
+      <h1 class="headline" id="verdict">…</h1>
+      <p class="hero-sub" id="heroSub"></p>
+      <div class="stats" id="dek"></div>
+    </div>
+    <div class="hero-side" id="heroSide">
+      <span class="hs-label" id="hsLabel">…</span>
+      <span class="hs-big" id="hsBig">…</span>
+      <div class="hs-bar" id="hsBarBox"><div class="hs-fill" id="hsFill"></div></div>
+      <span class="hs-note" id="hsNote"></span>
+    </div>
+  </div>
+  <p class="custom" id="customNote" hidden></p>
+  <p class="err" id="error" hidden></p>
+
+  <div class="map" aria-label="מפת המחיר: איפה המחיר עכשיו ביחס לשתי נקודות הכניסה ולשיא והשפל של 24 השעות">
+    <div class="map-in" id="map" dir="ltr"></div>
+  </div>
+
+  <div class="sides">
+    <div class="panel rule short" id="sCard">
+      <div class="head"><h3>שורט לוי 84 המשופר</h3><span class="pill wait" id="sPill">…</span></div>
+      <div><span class="muted small" id="sLabel">טוען נרות של 125 ימים…</span><br><span class="level num" id="sLevel">…</span></div>
+      <div class="meter" id="sMeterBox"><div class="track"><div class="fill" id="sMeter"></div></div><span class="small muted" id="sMeterText"></span></div>
+      <p id="sText"></p>
+      <p class="small muted" id="sLast"></p>
+      <p class="small">כמה מרג'ין לפי הקובץ, בבסיס של 1,000$: כניסה ראשונה 1,000$ ← הוספה 1: ‏2,000$ ← הוספה 2: ‏4,000$ ← הוספה 3: ‏8,000$ בפנים (אין כניסה חמישית).
+        הפסד מקסימלי לעסקה: בערך 7,500$. הקובץ אומר לשמור בחשבון 10,000$, ואחרי סטופ להשלים חזרה ל-10,000$.</p>
+      <p class="tagline">השיטה מהקובץ "levi84 - backtest (Python)". הדף מחשב בדיוק את העסקאות של הקובץ (נבדק: 87 מתוך 87 עסקאות זהות, 2024 עד היום). על נרות Binance: 2024 ‎+21,742$, ‏2025 ‎+34,884$, ‏2026 ‎+23,695$ בבסיס של 1,000$. השערה: לא אומת מול חשבון אמיתי, ולא המלצה.</p>
+    </div>
+    <div class="panel rule long" id="lCard">
+      <div class="head"><h3>לונג 3 שנים עד לשיא</h3><span class="pill wait" id="lPill">…</span></div>
+      <div><span class="muted small" id="lLabel">טוען נרות של 125 ימים…</span><br><span class="level num" id="lLevel">…</span></div>
+      <div class="meter" id="lMeterBox"><div class="track"><div class="fill" id="lMeter"></div></div><span class="small muted" id="lMeterText"></span></div>
+      <p id="lText"></p>
+      <p class="small muted" id="lLast"></p>
+      <p class="small">כמה מרג'ין לפי הקובץ, בבסיס של 1,000$: כניסה ראשונה 1,000$ ← אחרי הוספה 1: ‏2,000$ ← הוספה 2: ‏4,000$ ← הוספה 3: ‏8,000$ ← הוספה 4: ‏16,000$ בפנים.
+        סטופ עם 5 כניסות מוחק בערך 15,000$. הקובץ אומר לשמור בחשבון לפחות 30,000$ בשביל זה: ב-2024-2026 היו שני סטופים ברצף (בערך 29,900$), והירידה הגדולה מהשיא הייתה 27,748$ (יוני 2026). בבסיס אחר, הכול באותו יחס (בסיס של 500$: חצי מכל מספר).</p>
+      <p class="tagline">השיטה מהקובץ levi27-5-92. הדף מחשב בדיוק את העסקאות של הקובץ, לפי נרות חצי שעה של Binance. עסקה מלאה: 5 כניסות, 16,000$ מרג'ין בבסיס של 1,000$; סטופ עם 5 כניסות: בערך ‎-15,000$. השערה: לא אומת מול חשבון אמיתי, ולא המלצה.</p>
+    </div>
+  </div>
+
+  <div class="panel trade" id="tradeCard">
+    <div class="head"><h3>האות האחרון: מה השיטה עושה ממנו</h3><span class="pill wait" id="tradePill">…</span></div>
+    <p id="tradeLead"></p>
+    <div class="four">
+        <p class="small"><b>4 ימים אחרי אות</b>, ב-2,455 האותות של 2025-2026:</p>
+        <div class="stack" aria-hidden="true"><span class="tp" style="width:28%">28%</span><span class="ad" style="width:19%">19%</span><span class="ne" style="width:53%">53%</span></div>
+        <p class="small muted"><i class="k tp"></i>הגיע ליעד הרווח (4.7% ירידה) <i class="k ad"></i>הגיע להוספה הראשונה (5.05% עלייה) <i class="k ne"></i>לאף אחד מהם, וכלל 4 הימים מחליט.
+          ברגע אקראי: 25%, 20%, 55%. כלומר כמעט אותו דבר.</p>
+      </div>
+
+    <div class="tl" id="tradeLine" dir="ltr" aria-hidden="true"></div>
+    <div class="tgrid">
+      <div class="tcell"><span>מאז האות</span><b id="tradeMove">…</b><small id="tradeMargin"></small></div>
+      <div class="tcell"><span>4 הימים של השיטה</span><b id="tradeTime">…</b><div class="hs-bar"><div class="hs-fill" id="tradeTimeFill"></div></div></div>
+    </div>
+    <p class="note">כך שיטת לוי8 מתנהלת, לפי מה שידוע: כניסה במחיר האות, יציאה ברווח 4.7% מתחתיו (כ-80% על הכסף שבפנים במינוף 17), הוספה ראשונה 5.05% מעליו, וסגירה אחרי 4 ימים בלי רווח. ההוספות 2-4 לא ידועות. עסקה אחת בכל פעם. הדף מראה את השיטה; הוא לא אומר מה לעשות.</p>
+  </div>
+
+  <div class="facts">
+    <div class="fact"><span>שיא 24 שעות</span><b class="num" id="hh">…</b></div>
+    <div class="fact"><span>שפל 24 שעות</span><b class="num" id="ll">…</b></div>
+    <div class="fact"><span>טווח התנועה</span><b class="num" id="range">…</b></div>
+    <div class="fact"><span>מצב השוק</span><b><span class="pill wait" id="mstate">…</span></b></div>
+  </div>
+  <p class="small muted" id="mexplain" style="margin-top:8px"></p>
+</section>
+
+
+<section id="context">
+  <div class="sec-head"><span class="sec-num">02</span><h2>ההקשר</h2>
+    <p>שני דברים שקורים מסביב לכלל: הכסף שנכנס ויוצא מקרנות הביטקוין, ומה קרה בעבר אחרי ירידה כמו זאת.</p></div>
+  <div class="ctx">
+    <article class="panel" id="flowCard">
+      <h3>הכסף בקרנות הביטקוין האמריקאיות</h3>
+      <div class="big"><span class="v" id="flowSum">…</span><span class="u" id="flowUnit"></span></div>
+      <p id="flowText" class="muted">טוען…</p>
+      <div><svg class="fbars" id="flowBars" viewBox="0 0 300 110" preserveAspectRatio="none" role="img" aria-label="כניסות ויציאות יומיות ב-15 ימי המסחר האחרונים"></svg>
+      <div class="fdates" dir="ltr"><span id="flowFrom"></span><span class="muted">כניסה למעלה, יציאה למטה</span><span id="flowTo"></span></div></div>
+      <p class="note" id="flowNote">בדקנו את זה בשנה האחרונה: אחרי יום עם יציאה של 300 מיליון $ ומעלה, המחיר היה גבוה יותר 3 ימים אחר כך רק ב-28% מהפעמים, לעומת 46% בכל הימים. אחרי שבוע ההבדל כמעט נעלם (38% מול 43%). זה רמז חלש, לא כלל: 39 ימים, בשנה שכולה ירידות. ביום עצמו הכסף זז יחד עם המחיר, כלומר לעיתים קרובות הוא הולך אחרי המחיר.</p>
+    </article>
+    <article class="panel" id="takerCard">
+      <h3>קונים מול מוכרים בבורסה</h3>
+      <div class="big"><span class="v" id="tkShare">…</span><span class="u" id="tkUnit"></span></div>
+      <div class="split" id="tkSplit" aria-hidden="true"><span class="b"></span><span class="s"></span></div>
+      <p id="tkText" class="muted">טוען…</p>
+      <div><svg class="fbars" id="tkBars" viewBox="0 0 300 110" preserveAspectRatio="none" role="img" aria-label="חלק הקונים בכל שעה, ב-24 השעות האחרונות"></svg>
+        <div class="fdates" dir="ltr"><span id="tkFrom"></span><span class="muted">מעל הקו: יותר קונים. מתחת: יותר מוכרים</span><span id="tkTo"></span></div></div>
+      <p class="note">ב-Binance כל עסקה נרשמת לפי מי שיזם אותה: קונה שקנה במחיר השוק, או מוכר שמכר במחיר השוק. בדקנו מאז 2017 (3,391 ימים): ביום עצמו, יותר קונים הולכים בדרך כלל עם יום ירוק (68%). אבל המחיר אחרי שבוע עלה ב-52% מהפעמים אחרי הימים עם הכי הרבה קונים, ב-51% אחרי הימים עם הכי הרבה מוכרים, וב-52% בכל הימים. כלומר זה מראה מה קורה עכשיו, לא מה יקרה אחר כך.</p>
+    </article>
+    <article class="panel wide" id="fallCard">
+      <h3>אחרי ירידה חדה: מה קרה בעבר</h3>
+      <p id="fallLead">…</p>
+      <div class="ladder5" id="fallLadder"></div>
+      <p class="callout" id="fallBack"></p>
+      <p class="note">לא תחזית. אלה 39 מקרים מאז 2017 של ירידה של 15% ומעלה בשבוע ואחריה יום ירוק, על נרות יומיים של Binance. הפירוט בסעיף "מה גילינו".</p>
+    </article>
+    <article class="panel fg" id="fgCard">
+      <div class="fg-gauge">
+        <h3>מדד הפחד והחמדנות (Fear &amp; Greed)</h3>
+        <svg viewBox="0 0 200 116" id="fgDial" dir="ltr" role="img" aria-label="מדד הפחד והחמדנות"></svg>
+        <p class="fg-now"><b id="fgValue">…</b> <span id="fgLabel"></span></p>
+      </div>
+      <div class="fg-hist">
+        <p id="fgText" class="muted">טוען…</p>
+        <svg class="fg-bars" id="fgBars" viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label="המדד ב-30 הימים האחרונים"></svg>
+        <div class="fdates" dir="ltr"><span id="fgFrom"></span><span class="muted">30 הימים האחרונים</span><span id="fgTo"></span></div>
+        <p class="note">מדד יומי של Alternative.me, מ-0 (פחד קיצוני) עד 100 (חמדנות קיצונית). הוא מחושב מהתנודתיות, מנפח המסחר, מרשתות חברתיות ועוד. לא בדקנו אם הוא מנבא משהו.</p>
+      </div>
+    </article>
+    
+    <article class="panel wide" id="cycleCard">
+      <h3>תאוריית 365 לתחתית, 1064 לשיא הבא</h3>
+      <p class="muted small">הטווחים: התחתית 363 עד 410 ימים אחרי השיא, השיא הבא 1050 עד 1070 ימים אחרי התחתית האחרונה.</p>
+      <div class="cyc-top">
+        <div class="big"><span class="v" id="cycLeft">…</span><span class="u" id="cycUnit"></span></div>
+        <span class="cyc-pill" id="cycPill">טוען…</span>
+      </div>
+      <p id="cycText" class="muted">טוען את הנרות היומיים…</p>
+      <div class="cyc-line" dir="ltr" aria-hidden="true"><div class="cyc-win" id="cycWin"></div><div class="cyc-now" id="cycNow"></div></div>
+      <div class="fdates" dir="ltr"><span id="cycFromTxt"></span><span class="muted">מהתחתית עד יום 1070</span><span id="cycToTxt"></span></div>
+      <div class="tablebox"><table>
+        <thead><tr><th>מחזור</th><th>שיא</th><th>תחתית</th><th>ימים מהשיא לתחתית</th><th>ימים מהתחתית לשיא הבא</th></tr></thead>
+        <tbody id="cycHist"></tbody>
+      </table></div>
+      <p class="note">תאוריה, לא אומתה: בנתונים של Binance (מ-2017) יש רק שני מחזורים שלמים, ושתי נקודות לא מוכיחות כלל. התחתית היא "עד עכשיו": אם המחיר יירד מתחתיה, כל הספירה זזה איתה. זה לא המלצה לקנות או למכור.</p>
+    </article>
+  </div>
+</section>
+
+
+<section id="chartSec">
+  <div class="sec-head"><span class="sec-num">03</span><h2>הגרף</h2>
+    <p>המחיר ב-48 השעות האחרונות, והמחירים ששתי השיטות מסתכלות עליהם עכשיו: "שורט לוי 84 המשופר" ו"לונג 3 שנים עד לשיא".</p></div>
+  <div class="panel">
+    <canvas id="chart" width="1000" height="400" aria-label="גרף נרות עם המחירים של שתי השיטות, והכניסות והיציאות שלהן"></canvas>
+    <div class="legend">
+      <span class="lg"><i class="sw" style="--c:var(--short)"></i>שורט לוי 84 המשופר</span>
+      <span class="lg"><i class="sw" style="--c:var(--long)"></i>לונג 3 שנים</span>
+      <span class="lg"><i class="sw dash" style="--c:var(--accent)"></i>המחיר עכשיו</span>
+      <span class="lg"><b class="tri">▲</b>השיטה קנתה</span>
+      <span class="lg"><b class="tri">▼</b>השיטה מכרה</span>
+    </div>
+    <p class="small muted">כל נר הוא חצי שעה (Binance). הקווים הם המחירים של עכשיו, גם מעל נרות ישנים, והם זזים כשהשיטה מתקדמת. קו עבה: המחיר שכתוב בכרטיס, ובעסקה פתוחה המחיר הקרוב מבין היעד, ההוספה והסטופ. קו דק: שאר המחירים של העסקה, אם הם בטווח הגרף. החיצים הם מה שהשיטות עשו בחישוב, לא העסקאות שלכם. השערה, ולא המלצה.</p>
+    <div class="sigbox">
+      <h4>מה שתי השיטות עשו לאחרונה, לפי החישוב</h4>
+      <div class="sigs" id="signals"></div>
+    </div>
+  </div>
+
+  
+  <div class="panel" id="pchart">
+    <h3>גרף המחיר</h3>
+    <p class="muted small">מחיר הביטקוין לאורך זמן. בוחרים כמה זמן אחורה להציג, וכמה זמן מכסה כל נר. נר הוא מלבן אחד בגרף: איפה המחיר נפתח, נסגר, וכמה גבוה ונמוך הוא הגיע באותו זמן.</p>
+    <div class="pcbar">
+      <div><span class="seglabel" id="pcRangeLabel">תקופה</span><span class="seg" role="group" aria-labelledby="pcRangeLabel">
+        <button type="button" data-range="day">24 שעות</button><button type="button" data-range="week">שבוע אחרון</button><button type="button" data-range="month">חודש אחרון</button>
+      </span></div>
+      <div><span class="seglabel" id="pcStepLabel">כל נר</span><span class="seg" role="group" aria-labelledby="pcStepLabel">
+        <button type="button" data-step="15m">15 דקות</button><button type="button" data-step="1h">שעה</button><button type="button" data-step="4h">4 שעות</button>
+      </span></div>
+    </div>
+    <div class="pcstats">
+      <div class="pcfact"><span class="muted small">שינוי בתקופה</span><b class="num" id="pcChange">…</b></div>
+      <div class="pcfact"><span class="muted small">הכי גבוה</span><b class="num" id="pcHi">…</b></div>
+      <div class="pcfact"><span class="muted small">הכי נמוך</span><b class="num" id="pcLo">…</b></div>
+      <div class="pcfact"><span class="muted small">מספר נרות</span><b class="num" id="pcCount">…</b></div>
+    </div>
+    <canvas id="pc" width="1000" height="380" aria-label="גרף מחיר הביטקוין בתקופה שנבחרה"></canvas>
+    <p class="small" id="pcHover"></p>
+    <p class="err" id="pcError" hidden></p>
+    <p class="small muted" id="pcNote">מורידים את העכבר על הגרף כדי לראות את המחיר בכל נר. כשיש הרבה נרות צפופים, הגרף מצויר כקו של מחיר הסגירה.</p>
+  </div>
+</section>
+
+
+<section id="tools">
+  <div class="sec-head"><span class="sec-num">04</span><h2>כלים</h2>
+    <p>מחשבון שמראה כמה כסף צריך בצד לכל ההוספות. ההתראות והגדרות הכלל נמצאות בכפתור "⚙ הגדרות" למעלה.</p></div>
+  <div class="tools">
+    <div class="panel" id="calc">
+      <h3>מחשבון הוספות</h3>
+      <p class="muted small">כמה כסף צריך להכין בצד, באיזה מחיר נכנסת כל הוספה, ובאיזה מחיר כל הכסף נמחק.</p>
+      <div class="form">
+        <button type="button" id="preShort">שורט ×17, כניסה של 10,000$</button>
+        <button type="button" id="preLong">לונג ×12, כניסה של 1,000$</button>
+      </div>
+      
+      <div class="qbox">
+        <div class="qrow">
+          <label for="entry" class="qlabel">מחיר כניסה</label>
+          <input id="entry" class="big" type="number" min="1" step="50">
+          <span class="qbtns" role="group" aria-label="מחיר כניסה מהיר">
+            <button type="button" class="qbtn" data-entry="auto">השער הנוכחי, מתעדכן לבד</button>
+            <button type="button" class="qbtn" data-entry="short">נקודת השורט</button>
+            <button type="button" class="qbtn" data-entry="long">נקודת הלונג</button>
+            <button type="button" class="qbtn" data-entry="-500">−500$</button>
+            <button type="button" class="qbtn" data-entry="+500">+500$</button>
+          </span>
+          <span class="small muted qhint" id="entryHint"></span>
+        </div>
+        <div class="qrow">
+          <label for="lev" class="qlabel">מינוף</label>
+          <input id="lev" class="big" type="number" min="1" max="100" step="1" value="17">
+          <span class="qbtns" role="group" aria-label="מינוף מהיר">
+            <button type="button" class="qbtn" data-lev="5">×5</button><button type="button" class="qbtn" data-lev="10">×10</button><button type="button" class="qbtn" data-lev="12">×12</button><button type="button" class="qbtn" data-lev="17">×17</button><button type="button" class="qbtn" data-lev="20">×20</button><button type="button" class="qbtn" data-lev="25">×25</button>
+          </span>
+          <span class="small muted qhint" id="levHint"></span>
+        </div>
+        <div class="qrow">
+          <label for="base" class="qlabel">גודל הפוזיציה ($)</label>
+          <input id="base" class="big" type="number" min="1" step="100" value="10000">
+          <span class="qbtns" role="group" aria-label="גודל פוזיציה מהיר">
+            <button type="button" class="qbtn" data-base="500">500$</button><button type="button" class="qbtn" data-base="1000">1,000$</button><button type="button" class="qbtn" data-base="2000">2,000$</button><button type="button" class="qbtn" data-base="5000">5,000$</button><button type="button" class="qbtn" data-base="10000">10,000$</button><button type="button" class="qbtn" data-base="20000">20,000$</button>
+          </span>
+          <span class="small muted qhint" id="baseHint"></span>
+        </div>
+      </div>
+      <div class="form">
+        <label for="side">כיוון<select id="side"><option value="short">שורט</option><option value="long">לונג</option></select></label>
+        <label for="mults">גודל כל כניסה (כפולות)<input id="mults" class="wide" type="text" value="1,1,2,4"></label>
+        <label for="frac">מוסיף אחרי % מהדרך לליקווידציה<input id="frac" type="number" min="10" max="100" step="5" value="95"></label>
+      </div>
+      <div class="tablebox"><table class="wide">
+        <thead><tr><th>כניסה</th><th>מוסיף</th><th>במחיר</th><th>מחיר ממוצע</th><th>ליקווידציה אחריה</th><th>סה"כ בפנים</th><th>יציאה ב-80% רווח</th></tr></thead>
+        <tbody id="ladder"></tbody>
+      </table></div>
+      <p class="sum" id="ladderSum"></p>
+      <p class="note">החישוב מניח כסף נפרד לכל עסקה (isolated) ודרישת בטחונות של 0.5%. עמלות וריבית מימון לא כלולות, אז בפועל הליקווידציה מעט קרובה יותר.</p>
+    </div>
+  </div>
+
+  
+  <div class="panel" id="pos">
+    <h3>פוזיציה פעילה</h3>
+    
+    
+    
+    <div class="mxrow" id="posCards"></div>
+    <p class="muted small">לוחצים על כרטיס כדי לעדכן אותו ולראות את הכניסות העתידיות שלו. <button type="button" class="qbtn" id="posAdd">+ פוזיציה נוספת</button></p>
+    <details id="posEdit">
+    <summary>עדכון הנתונים מהבורסה: <span id="posWhich"></span></summary>
+    <p class="muted small">מעתיקים לכאן את הנתונים מהמסך של הפוזיציה בבורסה, אחרי כל שינוי בה. הנתונים נשמרים רק במחשב הזה, בתיקייה מחוץ לפרויקט, ולא עולים לגיטהאב. כל דפדפן במחשב הזה מראה אותם.</p>
+    <div class="form">
+      <label for="posSym">מטבע (למשל BTC, KAS)<input id="posSym" type="text" maxlength="15" placeholder="BTC" autocapitalize="characters"></label>
+      <label for="posSide">כיוון<select id="posSide"><option value="long">לונג</option><option value="short">שורט</option></select></label>
+      <label for="posLev">מינוף<input id="posLev" type="number" min="1" max="200" step="1" placeholder="12"></label>
+      <label for="posSize">גודל (Size USDT)<input id="posSize" class="wide" type="number" min="0" step="any"></label>
+      <label for="posMargin">מרג'ין (Margin USDT)<input id="posMargin" class="wide" type="number" min="0" step="any"></label>
+      <label for="posAvg">מחיר ממוצע (Avg. Price)<input id="posAvg" class="wide" type="number" min="0" step="any"></label>
+      <label for="posLiq">ליקווידציה (Liq. Price)<input id="posLiq" class="wide" type="number" min="0" step="any"></label>
+      <label for="posFair">Fair Price (מאותו מסך)<input id="posFair" class="wide" type="number" min="0" step="any"></label>
+      <label for="posUpnl">Unrealized PNL (מאותו מסך)<input id="posUpnl" class="wide" type="number" step="any"></label>
+      <label for="posMr">Margin Ratio % (מאותו מסך)<input id="posMr" type="number" min="0" step="any"></label>
+    </div>
+    <p class="muted small">שלושת האחרונים מאותו רגע במסך: מהם הדף יודע את הכמות המדויקת, את המחיר הממוצע בלי העיגול של המסך, ואת אחוז הבטחונות של המטבע הזה.</p>
+    <div class="form">
+      <label for="posAdds">גודל כל הוספה (כפולות של המרג'ין)<input id="posAdds" class="wide" type="text" value="1,2,4,8"></label>
+      <label for="posBefore">מוסיף כשנשאר % מהדרך לליקווידציה<input id="posBefore" type="number" min="1" max="90" step="1" value="10"></label>
+      <button type="button" id="posClear">מחיקת הפוזיציה הזאת</button>
+    </div>
+    </details>
+    <h4 class="ptitle">הכניסות העתידיות לפי התוכנית: <span id="posWhich2"></span></h4>
+    <p class="sum" id="posNext"></p>
+    <div class="tablebox"><table class="wide">
+      <thead><tr><th>שלב</th><th>מרג'ין להוספה</th><th>גודל בעסקה (USDT)</th><th id="posQtyHead">כמות BTC</th><th>בשער</th><th>מחיר ממוצע אחרי</th><th>ליקווידציה אחרי</th><th>סה"כ מרג'ין</th><th>יציאה ב-80% רווח</th></tr></thead>
+      <tbody id="posTable"></tbody>
+    </table></div>
+    <p id="posSum"></p>
+    <p class="note">זה חישוב של התוכנית שהוזנה, לא המלצה, וההחלטה שלך. הליקווידציה של הפוזיציה נלקחת מהבורסה, ואחרי כל הוספה היא מחושבת באותו יחס בטחונות. עמלות וריבית מימון לא כלולות, והמחיר בדף הוא של Binance, אז בבורסה שלך הוא יכול להיות שונה בכמה דולרים.</p>
+  </div>
+</section>
+
+
+
+
+<footer>
+  <span class="disc">הדף מציג מה הכלל מראה. הוא לא המלצה לקנות או למכור, וההחלטה שלכם.</span>
+  <span id="source">מקור הנתונים: …</span>
+  <span id="flowSource"></span>
+</footer>
+</main>
+
+
+<script src="logic.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+if (typeof fallContext !== "function" && !sessionStorage.getItem("btcLogicReload")) {
+  sessionStorage.setItem("btcLogicReload", "1");
+  fetch("logic.js", { cache: "reload" }).finally(() => location.reload());
+}
+const fmt = (x, d = 0) => Number(x).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+const usd = (x, d = 0) => "$" + fmt(x, d);
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+const binance = base => ({
+  url: (iv, lim) => `${base}/api/v3/klines?symbol=BTCUSDT&interval=${iv}&limit=${lim}`,
+  range: (iv, start, end, lim) => `${base}/api/v3/klines?symbol=BTCUSDT&interval=${iv}&startTime=${start}&endTime=${end}&limit=${lim}`,
+  parse: j => j.map(r => ({ t: +r[0], o: +r[1], h: +r[2], l: +r[3], c: +r[4], v: +r[5], tb: +r[9] })),
+});
+const BYBIT_IV = { "15m": "15", "30m": "30", "1h": "60", "4h": "240", "1d": "D" };
+const SOURCES = [
+  { name: "Binance", ...binance("https://api.binance.com") },
+  { name: "Binance (שרת נתונים)", ...binance("https://data-api.binance.vision") },
+  { name: "Bybit", url: (iv, lim) => `https://api.bybit.com/v5/market/kline?category=linear&symbol=BTCUSDT&interval=${BYBIT_IV[iv]}&limit=${lim}`,
+    range: (iv, start, end, lim) => `https://api.bybit.com/v5/market/kline?category=linear&symbol=BTCUSDT&interval=${BYBIT_IV[iv]}&start=${start}&end=${end}&limit=${lim}`,
+    parse: j => j.result.list.map(r => ({ t: +r[0], o: +r[1], h: +r[2], l: +r[3], c: +r[4] })).reverse() },
+];
+let srcIdx = 0;
+const getBars = (iv, lim) => fetchFirst(s => s.url(iv, lim));
+const getRange = (iv, start, end, lim) => fetchFirst(s => s.range(iv, start, end, lim));
+async function fetchFirst(urlOf) {
+  let lastErr;
+  for (let k = 0; k < SOURCES.length; k++) {
+    const s = SOURCES[(srcIdx + k) % SOURCES.length];
+    try {
+      const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 8000);
+      const r = await fetch(urlOf(s), { signal: ctl.signal, cache: "no-store" }); clearTimeout(to);
+      if (!r.ok) throw new Error(s.name + " " + r.status);
+      const bars = s.parse(await r.json());
+      if (!bars.length) throw new Error(s.name + " ריק");
+      srcIdx = (srcIdx + k) % SOURCES.length;
+      return bars;
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr;
+}
+
+let tradeSeen = null, fgData = null, fgErr = null;
+let state = null, daily = null, flowData = null, flowErr = null, entryTouched = false, lastSigKey = null, audio = null;
+const nearKey = { short: null, long: null };
+const cfg = () => ({ amt: Math.max(1, +$("amt").value || 800), hours: Math.min(72, Math.max(2, Math.round(+$("hours").value || 24))), near: Math.max(0, +$("near").value || 0),
+  flowDays: Math.min(10, Math.max(1, Math.round(+$("flowDays").value || 3))) });
+const NAME = { short: "שורט", long: "לונג" };
+const dayTime = t => new Date(t).toLocaleString("he-IL", { timeZone: TZ, weekday: "long", hour: "2-digit", minute: "2-digit" });
+const inHours = k => k <= 1 ? "כחצי שעה" : k === 2 ? "כשעה" : `כ-${k % 2 ? (k / 2).toFixed(1) : k / 2} שעות`;
+const N = (x, d = 0, tail = "") => `<span class="glue"><span class="num">${usd(x, d)}</span>${tail}</span>`;
+const P = (x, d = 1) => `<span class="num">${(x * 100).toFixed(d)}%</span>`;
+const money = m => Math.abs(m) >= 1000 ? { v: (Math.abs(m) / 1000).toFixed(2), u: "מיליארד $" } : { v: fmt(Math.abs(m)), u: "מיליון $" };
+const moneyText = m => { const x = money(m); return `<span class="glue"><span class="num">${x.v}</span> ${x.u}</span>`; };
+const flowDay = d => new Date(d + "T12:00:00Z").toLocaleDateString("he-IL", { weekday: "short", day: "numeric", month: "numeric", timeZone: "UTC" });
+
+let leviHist = null, leviCache = { key: null, r: null, r84: null }, leviSkip = [], leviSkipShort = [], leviShortFrom = 0;
+async function loadSkip() {
+  try { const r = await noServer("", { cache: "no-store" }); if (r.ok) { const j = await r.json(); leviSkip = j.skip || []; leviSkipShort = j.skipShort || []; leviShortFrom = j.shortFrom || 0; leviCache.key = null; } } catch (e) {}
+}
+function saveSkips() {
+  leviCache.key = null; render();
+  noServer("", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ skip: leviSkip, skipShort: leviSkipShort, shortFrom: leviShortFrom }) }).catch(() => {});
+}
+function setSkip(list) { leviSkip = list; saveSkips(); }
+function setSkipShort(list) { leviSkipShort = list; saveSkips(); }
+const curCandle = () => Math.floor(Date.now() / 1800000) * 1800000;
+function setShortFrom(t) { leviShortFrom = t; leviSkipShort = []; saveSkips(); }
+async function tickLevi() {
+  await loadSkip();
+  try {
+    const step = 1800000, end = Math.floor(Date.now() / step) * step, lists = [];
+    for (let k = 5; k >= 0; k--) { const e = end - k * 1000 * step; lists.push(await getRange("30m", e - 999 * step, e, 1000)); }
+    leviHist = mergeBars(lists, 0); leviCache.key = null; render();
+  } catch (e) {}
+}
+function leviNow(price) {
+  if (!leviHist || !state) return null;
+  const bars = mergeBars([leviHist, state], 0).slice(0, -1);
+  if (bars.length < 500) return null;
+  const key = bars[bars.length - 1].t + ":" + bars.length + ":" + leviSkip.join(",") + "|" + leviSkipShort.join(",") + "|" + leviShortFrom;
+  if (leviCache.key !== key) leviCache = { key, r: levi(bars, bars[400].t, leviSkip), r84: levi84(bars, Math.max(bars[400].t, leviShortFrom), leviSkipShort) };
+  const near = cfg().near;
+  return { r: leviCache.r, v: leviView(leviCache.r, price, near), r84: leviCache.r84, v84: levi84View(leviCache.r84, price, near) };
+}
+function shortNext(LV, price) {
+  if (!LV) return { state: "wait", level: price, dist: 0, done: 0, next: null };
+  const v = LV.v84, lvl = v.state === "trade" ? (v.next ? v.next.level : v.avg) : v.state === "cool" ? price : v.level;
+  return { state: v.state === "near" || v.state === "armed" ? v.state : "wait", level: lvl, dist: v.dist || 0, done: v.done || 0, next: null };
+}
+function leviNext(LV, price) {
+  if (!LV) return { state: "wait", level: price, dist: 0, done: 0, next: null };
+  const v = LV.v, lvl = v.state === "trade" ? (v.next ? v.next.level : v.avg) : v.state === "cool" ? price : v.level;
+  return { state: v.state === "near" || v.state === "armed" ? v.state : "wait", level: lvl, dist: v.dist || 0, done: v.done || 0, next: null };
+}
+const LEVI_PART = { tp: "יעד הרווח", dca: "ההוספה הבאה", stop: "הסטופ" };
+function renderLevi(LV, price) {
+  const pill = $("lPill"), card = $("lCard"), set = (cls, txt) => { pill.className = "pill " + cls; pill.textContent = txt; };
+  $("lMeterBox").hidden = true;
+  if (!LV) { set("wait", "טוען…"); $("lLabel").textContent = "טוען נרות של 125 ימים…"; $("lLevel").textContent = "…"; $("lText").textContent = ""; $("lLast").textContent = ""; return; }
+  const { r, v } = LV, meter = (done, html) => { $("lMeterBox").hidden = false; $("lMeter").style.width = (done * 100).toFixed(1) + "%"; $("lMeterText").innerHTML = html; };
+  const ema = v.above ? "" : ` כרגע המחיר מתחת לממוצע 200 של נרות חצי שעה (${N(v.ema, 0, "")}), ובזמן כזה השיטה לא נכנסת לעסקה חדשה.`;
+  card.classList.toggle("near", v.state === "near" || (v.state === "trade" && v.near));
+  let text;
+  if (v.state === "trade") {
+    set(v.near ? "near" : "armed", "בעסקה");
+    const tp = v.tp5 || v.tp, low = Math.min(...[v.dca, v.stop].filter(x => x > 0));
+    $("lLabel").textContent = v.tp5 ? "לפי השיטה: מכירת הכניסה האחרונה (1.3% מעל הממוצע)" : "לפי השיטה: יעד הרווח";
+    $("lLevel").textContent = usd(tp, 0);
+    if (low > 0 && low < tp) meter(Math.max(0, Math.min(1, (price - low) / (tp - low))), `בין ${N(low, 0, "")} (${v.stop && low === v.stop ? "הסטופ" : "ההוספה הבאה"}) ל-${N(tp, 0, "")} (היעד)`);
+    const tpPct = v.days >= 40 ? "1.3%" : v.days >= 20 ? "3.3%" : "4.6%";
+    text = `לפי השיטה יש עסקה פתוחה מ${dayTime(v.since)} (${v.days.toFixed(1)} ימים): ${v.n === 1 ? "כניסה אחת" : v.n + " כניסות"}, מחיר ממוצע ${N(v.avg, 0, ".")} `
+      + `יעד הרווח ${N(v.tp, 0, "")}, ${tpPct} מעל הממוצע${v.days < 20 ? " (3.3% מהיום ה-20)" : v.days < 40 ? " (1.3% מהיום ה-40)" : ""}. `
+      + (v.dca ? `ההוספה הבאה ב-${N(v.dca, 0, "")}, מרג'ין ${N(v.dcaMargin, 0, "")}. ` : "אין עוד הוספות. ")
+      + (v.stop ? `סטופ ב-${N(v.stop, 0, "")}, 5.5% מתחת לממוצע. ` : "עם 3 או 4 כניסות אין סטופ. ")
+      + `בבסיס של 1,000$: מרג'ין ${N(v.margin, 0, "")} בפנים, ועכשיו ${v.pnl >= 0 ? "רווח" : "הפסד"} של ${N(Math.abs(v.pnl), 0, "")} (${v.roi >= 0 ? "+" : "−"}${Math.abs(v.roi).toFixed(0)}%).`;
+  } else if (v.state === "near" || v.state === "armed") {
+    set(v.state === "near" ? "near" : "armed", v.state === "near" ? "קרוב" : "פקודה ממתינה");
+    $("lLabel").textContent = "פקודת קנייה לפי השיטה (השפל של 24 שעות ועוד 1%)";
+    $("lLevel").textContent = usd(v.level, 0);
+    text = `המחיר עלה 1.625% מעל השפל של 24 השעות, ${N(r.confL, 0, ",")} אז לפי השיטה יש פקודת קנייה ב-${N(v.level, 0, ",")} עוד ${N(v.dist)} ירידה. `
+      + `היא מתבטלת אם המחיר יורד מתחת לשפל. כניסה ראשונה: מרג'ין 1,000$ במינוף 17.`;
+  } else if (v.state === "cool") {
+    set("wait", "המתנה");
+    $("lLabel").textContent = "העסקה האחרונה נסגרה בהפסד. המתנה עד";
+    $("lLevel").textContent = new Date(v.until).toLocaleTimeString("he-IL", { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
+    text = `לפי השיטה, אחרי הפסד מחכים 8 שעות לפני כניסה חדשה, עד ${dayTime(v.until)}.`;
+  } else if (v.state === "below") {
+    set("wait", "ממתין");
+    $("lLabel").textContent = "ממוצע 200 של נרות חצי שעה";
+    $("lLevel").textContent = usd(v.level, 0);
+    text = `העסקה האחרונה נסגרה ביעד הרווח. לפי השיטה קונים שוב מיד, אבל רק כשמחיר הסגירה מעל ממוצע 200. עוד ${N(v.dist)} עלייה עד שם.`;
+  } else if (v.state === "rise") {
+    set("armed", "דרוך");
+    $("lLabel").textContent = "אישור: השפל של 24 שעות ועוד 1.625%";
+    $("lLevel").textContent = usd(v.level, 0);
+    meter(v.done, `עלייה מהשפל: ${N(Math.max(0, price - v.low))} מתוך ${N(v.level - v.low)}`);
+    text = `השפל של 24 השעות הוא ${N(v.low, 0, ".")} אם המחיר יעלה ל-${N(v.level, 0, "")} (עוד ${N(v.dist)}), השיטה תשים פקודת קנייה ב-${N(v.low * 1.01, 0, "")}, השפל ועוד 1%.` + ema;
+  } else {
+    set("wait", "ממתין");
+    $("lLabel").textContent = "השפל של 24 שעות";
+    $("lLevel").textContent = usd(v.level, 0);
+    text = `השיטה מחכה לשפל חדש של 24 שעות, ואחריו לעלייה של 1.625% ממנו. המחיר עכשיו ${N(v.dist)} מעל השפל.` + ema;
+  }
+  if (v.state === "trade") text += ` <button type="button" class="linkbtn" onclick="setSkip([...leviSkip, ${v.since}])">לא נכנסתי לעסקה הזו</button>`;
+  $("lText").innerHTML = text;
+  const c = r.cycles[r.cycles.length - 1], sk = leviSkip[leviSkip.length - 1];
+  $("lLast").innerHTML = c ? `העסקה הקודמת: ${c.entries.length === 1 ? "כניסה אחת" : c.entries.length + " כניסות"}, נסגרה ${c.why === "tp" ? "ביעד הרווח" : "בסטופ"} ב${dayTime(c.end)}, `
+    + `${c.pnl >= 0 ? "רווח" : "הפסד"} של ${N(Math.abs(c.pnl) * LEVI_BASE * LEVI_LEV, 0, "")} בבסיס של 1,000$.` : "";
+  if (sk) $("lLast").innerHTML += ` סימנתם שלא נכנסתם לעסקה של ${dayTime(sk)}, אז היא לא נספרת והשיטה ממשיכה בלעדיה. `
+    + `<button type="button" class="linkbtn" onclick="setSkip(leviSkip.slice(0, -1))">ביטול הסימון</button>`;
+}
+function whenFull(t) {
+  return Date.now() - t < 6 * 864e5 ? dayTime(t)
+    : "-" + new Date(t).toLocaleString("he-IL", { timeZone: TZ, day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+function renderL84(LV, price) {
+  const pill = $("sPill"), card = $("sCard"), set = (cls, txt) => { pill.className = "pill " + cls; pill.textContent = txt; };
+  $("sMeterBox").hidden = true;
+  if (!LV) { set("wait", "טוען…"); $("sLabel").textContent = "טוען נרות של 125 ימים…"; $("sLevel").textContent = "…"; $("sText").textContent = ""; $("sLast").textContent = ""; return; }
+  const r = LV.r84, v = LV.v84, meter = (done, html) => { $("sMeterBox").hidden = false; $("sMeter").style.width = (done * 100).toFixed(1) + "%"; $("sMeterText").innerHTML = html; };
+  card.classList.toggle("near", v.state === "near" || (v.state === "trade" && v.near));
+  let text;
+  if (v.state === "trade") {
+    set(v.near ? "near" : "armed", "בעסקה");
+    const high = Math.max(...[v.dca, v.stop].filter(x => x > 0));
+    $("sLabel").textContent = "לפי השיטה: יעד הרווח";
+    $("sLevel").textContent = usd(v.tp, 0);
+    if (high > v.tp) meter(Math.max(0, Math.min(1, (high - price) / (high - v.tp))), `בין ${N(high, 0, "")} (${v.stop && high === v.stop ? "הסטופ" : "ההוספה הבאה"}) ל-${N(v.tp, 0, "")} (היעד)`);
+    const tpPct = v.days >= 40 ? "1.3%" : v.days >= 20 ? "3.3%" : "4.6%";
+    const dcaHow = v.n === 1 ? "הממוצע ועוד 2,500$" : v.n === 2 ? "הממוצע ועוד 3,500$" : "5.2% מעל הממוצע";
+    text = `לפי השיטה יש עסקת שורט פתוחה מ${whenFull(v.since)} (${v.days.toFixed(1)} ימים): ${v.n === 1 ? "כניסה אחת" : v.n + " כניסות"}, מחיר ממוצע ${N(v.avg, 0, ".")} `
+      + `יעד הרווח ${N(v.tp, 0, "")}, ${tpPct} מתחת לממוצע${v.days < 20 ? " (3.3% מהיום ה-20)" : v.days < 40 ? " (1.3% מהיום ה-40)" : ""}. `
+      + (v.dca ? `ההוספה הבאה ב-${N(v.dca, 0, "")} (${dcaHow}), מרג'ין ${N(v.dcaMargin, 0, "")}. ` : "אין עוד הוספות. ")
+      + (v.stop ? (v.locked ? `הסטופ ירד ל-${N(v.stop, 0, "")}, 1.3% מתחת לממוצע (אחרי יום 40). ` : `סטופ ב-${N(v.stop, 0, "")}, 5.5% מעל הממוצע. `) : "עם 3 כניסות אין סטופ עד יום 40. ")
+      + `בבסיס של 1,000$: מרג'ין ${N(v.margin, 0, "")} בפנים, ועכשיו ${v.pnl >= 0 ? "רווח" : "הפסד"} של ${N(Math.abs(v.pnl), 0, "")} (${v.roi >= 0 ? "+" : "−"}${Math.abs(v.roi).toFixed(0)}%).`
+      + ` <button type="button" class="linkbtn" onclick="setShortFrom(${curCandle()})">אין לי שורט פתוח: להתחיל מעכשיו</button>`;
+  } else if (v.state === "near" || v.state === "armed") {
+    set(v.state === "near" ? "near" : "armed", v.state === "near" ? "קרוב" : "פקודה ממתינה");
+    $("sLabel").textContent = "פקודת מכירה לפי השיטה (השיא של 24 שעות פחות 800$)";
+    $("sLevel").textContent = usd(v.level, 0);
+    const e = v.level;
+    text = `<b>לפי השיטה, הפעולה: פקודת מכירה (Limit Sell, שורט) ב-${N(e, 0, "")}, מרג'ין 1,000$ במינוף 17 (פוזיציה של 17,000$).</b> `
+      + `אם היא מתמלאת, לפי השיטה: יעד הרווח ב-${N(e * (1 - L84.tp / 100), 0, "")}, הוספה ראשונה ב-${N(e + L84.dca[0], 0, "")} (מרג'ין 1,000$), סטופ ב-${N(e * (1 + L84.sl / 100), 0, "")}. `
+      + `ההחלטה שלכם; זה לא ייעוץ.<br>`
+      + `ב${whenFull(r.armedAt)} המחיר ירד 1,300$ מתחת לשיא של 24 השעות (${N(r.confH, 0, "")}), ומאז לפי השיטה יש פקודת מכירה (שורט) ב-${N(v.level, 0, "")}: עוד ${N(v.dist)} עלייה עד אליה. `
+      + `היא מתבטלת רק אם המחיר עולה מעל השיא ועוד 10$. כניסה ראשונה: מרג'ין 1,000$ במינוף 17.`
+      + ` <button type="button" class="linkbtn" onclick="setShortFrom(${curCandle()})">אין לי פקודה כזו: להתחיל מעכשיו</button>`;
+  } else if (v.state === "cool") {
+    set("wait", "המתנה");
+    $("sLabel").textContent = "העסקה האחרונה נסגרה בהפסד. המתנה עד";
+    $("sLevel").textContent = new Date(v.until).toLocaleTimeString("he-IL", { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
+    text = `לפי השיטה, אחרי הפסד מחכים 8 שעות לפני כניסה חדשה, עד ${whenFull(v.until)}.`;
+  } else if (v.state === "fall") {
+    set("armed", "דרוך");
+    $("sLabel").textContent = "אישור: השיא של 24 שעות פחות 1,300$";
+    $("sLevel").textContent = usd(v.level, 0);
+    meter(v.done, `ירידה מהשיא: ${N(Math.max(0, v.high - price))} מתוך ${N(1300)}`);
+    text = `השיא של 24 השעות הוא ${N(v.high, 0, ".")} אם המחיר ירד ל-${N(v.level, 0, "")} (עוד ${N(v.dist)}), השיטה תשים פקודת מכירה ב-${N(v.high - 800, 0, "")}, השיא פחות 800$.`;
+  } else {
+    set("wait", "ממתין");
+    $("sLabel").textContent = "השיא של 24 שעות";
+    $("sLevel").textContent = usd(v.level, 0);
+    text = `השיטה מחכה לשיא חדש של 24 שעות, ואחריו לירידה של 1,300$ ממנו. המחיר עכשיו ${N(v.dist)} מתחת לשיא.`;
+  }
+  $("sText").innerHTML = text;
+  const c = r.cycles[r.cycles.length - 1], sk = leviSkipShort[leviSkipShort.length - 1];
+  $("sLast").innerHTML = c ? `העסקה הקודמת: ${c.entries.length === 1 ? "כניסה אחת" : c.entries.length + " כניסות"}, נסגרה ${c.why === "tp" ? "ביעד הרווח" : "בסטופ"} ב${whenFull(c.end)}, `
+    + `${c.pnl >= 0 ? "רווח" : "הפסד"} של ${N(Math.abs(c.pnl) * LEVI_BASE * LEVI_LEV, 0, "")} בבסיס של 1,000$.` : "";
+  if (leviShortFrom) {
+    $("sLast").innerHTML = $("sLast").innerHTML + ` סימנתם שאין לכם שורט פתוח, אז השיטה מתחילה מ${whenFull(leviShortFrom)} ומחכה להזדמנות הבאה. `
+      + `<button type="button" class="linkbtn" onclick="setShortFrom(0)">ביטול</button>`;
+    return;
+  }
+  if (sk) $("sLast").innerHTML += ` סימנתם שלא נכנסתם לעסקה או לפקודה ב${whenFull(sk)}, אז היא לא נספרת והשיטה ממשיכה בלעדיה. `
+    + `<button type="button" class="linkbtn" onclick="setSkipShort(leviSkipShort.slice(0, -1))">ביטול הסימון</button>`;
+}
+const l84Seen = { key: null, near: null };
+function l84Alerts(LV) {
+  if (!LV) return;
+  const r = LV.r84, v = LV.v84, o = r.open;
+  const ev = o ? `open${o.since}:${o.entries.length}` : `flat${r.cycles.length}:${r.state}:${Math.round(r.entry || 0)}`;
+  const nk = v.state === "near" ? "e" + Math.round(v.level) : v.state === "trade" && v.near ? v.next.k + Math.round(v.next.level) : null;
+  if (l84Seen.key === null) { l84Seen.key = ev; l84Seen.near = nk; return; }
+  if (ev !== l84Seen.key) {
+    l84Seen.key = ev;
+    const c = r.cycles[r.cycles.length - 1];
+    if (o) notify(o.entries.length === 1 ? "שורט לוי 84 המשופר: כניסה לפי השיטה" : `שורט לוי 84 המשופר: כניסה ${o.entries.length} לפי השיטה`,
+      `במחיר ${usd(o.entries[o.entries.length - 1])}. ממוצע ${usd(o.avg)}, יעד ${usd(o.tp)}.`);
+    else if (c && Date.now() - c.end < 2 * 3600000) notify(c.why === "tp" ? "שורט לוי 84 המשופר: יעד הרווח לפי השיטה" : "שורט לוי 84 המשופר: סטופ לפי השיטה", `במחיר ${usd(c.exit)}.`);
+    else if (r.state === "armed") notify("שורט לוי 84 המשופר: פקודת מכירה לפי השיטה", `ב-${usd(r.entry)}, השיא של 24 השעות פחות 800$.`);
+  }
+  if (nk && nk !== l84Seen.near) notify(v.state === "near" ? "שורט לוי 84 המשופר: מתקרב לפקודת המכירה" : `שורט לוי 84 המשופר: מתקרב ל${LEVI_PART[v.next.k]}`,
+    `עד ${usd(v.state === "near" ? v.level : v.next.level)} נשארו ${usd(v.state === "near" ? v.dist : v.next.dist)}.`);
+  l84Seen.near = nk;
+}
+const leviSeen = { key: null, near: null };
+function leviAlerts(LV) {
+  if (!LV) return;
+  const { r, v } = LV, o = r.open;
+  const ev = o ? `open${o.since}:${o.entries.length}` : `flat${r.cycles.length}:${r.state}:${Math.round(r.entry || 0)}`;
+  const nk = v.state === "near" ? "e" + Math.round(v.level) : v.state === "trade" && v.near ? v.next.k + Math.round(v.next.level) : null;
+  if (leviSeen.key === null) { leviSeen.key = ev; leviSeen.near = nk; return; }
+  if (ev !== leviSeen.key) {
+    leviSeen.key = ev;
+    const c = r.cycles[r.cycles.length - 1];
+    if (o) notify(o.entries.length === 1 ? "לונג 3 שנים: כניסה לפי השיטה" : `לונג 3 שנים: כניסה ${o.entries.length} לפי השיטה`,
+      `במחיר ${usd(o.entries[o.entries.length - 1])}. ממוצע ${usd(o.avg)}, יעד ${usd(o.tp)}.`);
+    else if (c && Date.now() - c.end < 2 * 3600000) notify(c.why === "tp" ? "לונג 3 שנים: יעד הרווח לפי השיטה" : "לונג 3 שנים: סטופ לפי השיטה", `במחיר ${usd(c.exit)}.`);
+    else if (r.state === "armed") notify("לונג 3 שנים: פקודת קנייה לפי השיטה", `ב-${usd(r.entry)}, השפל של 24 השעות ועוד 1%.`);
+  }
+  if (nk && nk !== leviSeen.near) notify(v.state === "near" ? "לונג 3 שנים: מתקרב לפקודת הקנייה" : `לונג 3 שנים: מתקרב ל${LEVI_PART[v.next.k]}`,
+    `עד ${usd(v.state === "near" ? v.level : v.next.level)} נשארו ${usd(v.state === "near" ? v.dist : v.next.dist)}.`);
+  leviSeen.near = nk;
+}
+
+function renderRule(side, a) {
+  const short = side === "short", pre = short ? "s" : "l", nx = a.next[side], { amt } = cfg();
+  const pill = $(pre + "Pill"), moving = nx.state === "armed" || nx.state === "near";
+  pill.className = "pill " + (nx.state === "fire" ? "fire " + side : nx.state);
+  pill.textContent = { fire: "אות עכשיו", near: "קרוב", armed: "דרוך", wait: "ממתין" }[nx.state];
+  $(pre + "Card").classList.toggle("near", nx.state === "near");
+  $(pre + "Level").textContent = nx.state === "wait" && nx.next ? usd(nx.next.level) : usd(nx.level, 2);
+  $(pre + "Label").textContent = nx.state === "fire" ? "נקודת הכניסה: המחיר נגע בה"
+    : nx.state === "wait" ? (nx.next ? `הנקודה הבאה הצפויה, בעוד ${inHours(nx.next.k)} (עכשיו היא ${usd(nx.level)})` : "נקודת הכניסה עכשיו")
+    : short ? "הנקודה הבאה לפי הכלל" : "הנקודה הבאה לפי הכלל ההפוך";
+  $(pre + "MeterBox").hidden = !moving;
+  if (moving) {
+    const made = nx.done * amt;
+    $(pre + "Meter").style.width = (nx.done * 100).toFixed(1) + "%";
+    $(pre + "MeterText").innerHTML = `${short ? "ירידה מהשיא" : "עלייה מהשפל"}: ${N(made)} מתוך ${N(amt)}`;
+  }
+  const text = $(pre + "Text");
+  if (nx.state === "fire") {
+    text.innerHTML = short
+      ? `המחיר ירד ${N(amt)} מהשיא בנר הנוכחי. לפי הכלל זה האות לשורט, במחיר ${N(nx.level, 2, ".")}`
+      : `המחיר עלה ${N(amt)} מהשפל בנר הנוכחי. לפי הכלל ההפוך זה האות ללונג, במחיר ${N(nx.level, 2, ".")}`;
+  } else if (moving) {
+    text.innerHTML = short
+      ? `עוד ${N(nx.dist)} ירידה, עד ${N(nx.level, 0, ",")} וזה האות. אם יהיה שיא חדש, הנקודה תעלה איתו.`
+      : `עוד ${N(nx.dist)} עלייה, עד ${N(nx.level, 0, ",")} וזה האות. אם יהיה שפל חדש, הנקודה תרד איתו.`;
+  } else {
+    const gap = N(-nx.dist), now = N(nx.level, 0, ",");
+    text.innerHTML = (short
+      ? `עכשיו אין אות: הנקודה של עכשיו היא ${now} והמחיר כבר ${gap} מתחתיה. `
+      : `עכשיו אין אות: הנקודה של עכשיו היא ${now} והמחיר כבר ${gap} מעליה. `)
+      + (nx.next
+        ? `אם לא יהיה ${short ? "שיא" : "שפל"} חדש והמחיר יישאר באזור, הנקודה ${short ? "תרד" : "תעלה"} ל-${N(nx.next.level)} ב${dayTime(nx.next.t)}. מאותו רגע, ${short ? "ירידה" : "עלייה"} אליה היא האות.`
+        : `הנקודה הבאה תיקבע לפי ה${short ? "שיא" : "שפל"} של הנרות הבאים.`);
+  }
+}
+
+function renderHeadline(a) {
+  const liveSig = a.signals.find(s => s.live), ns = a.next.short, nl = a.next.long, { amt } = cfg();
+  const moving = x => x.state === "armed" || x.state === "near";
+  let cls = "", flag = "אין אות", head, sub, side = { label: "", big: "", bar: null, note: "" };
+  if (liveSig) {
+    const s = liveSig.side === "short";
+    cls = s ? "s-fire" : "l-fire"; flag = "אות עכשיו";
+    head = s ? `<span class="s">אות שורט</span> עכשיו` : `<span class="l">אות לונג</span> עכשיו`;
+    sub = s ? `המחיר ירד ${N(amt)} מהשיא של 24 השעות ונגע בנקודת הכניסה.`
+            : `המחיר עלה ${N(amt)} מהשפל של 24 השעות ונגע בנקודה. זה הכלל ההפוך, והוא השערה.`;
+    side = { label: "מחיר האות", big: usd(liveSig.price), bar: 1, note: "האות ניתן בנר הנוכחי, של 30 דקות." };
+  } else if (moving(ns) || moving(nl)) {
+    const sd = moving(ns) && (!moving(nl) || ns.dist <= nl.dist) ? "short" : "long", nx = a.next[sd], s = sd === "short";
+    const close = nx.state === "near";
+    cls = (close ? (s ? "s-near" : "l-near") : "armed") + (s ? " s" : " l");
+    flag = close ? "קרוב לאות" : "דרוך";
+    head = s ? `<span class="s">שורט לוי 84 המשופר</span> ${close ? "קרוב לפקודה" : "פקודה ממתינה"}` : `<span class="l">לונג 3 שנים</span> ${close ? "קרוב לפקודה" : "פקודה ממתינה"}`;
+    sub = s ? `לפי "שורט לוי 84 המשופר" יש פקודת מכירה ב-${N(nx.level, 0, ".")} עוד ${N(nx.dist)} עלייה עד אליה (השערה, מהקובץ)`
+            : `לפי "לונג 3 שנים" יש פקודת קנייה ב-${N(nx.level, 0, ".")} עוד ${N(nx.dist)} ירידה עד אליה (השערה, מהקובץ)`;
+    side = s ? { label: "המרחק לפקודת המכירה", big: usd(nx.dist), bar: null, note: "השיא של 24 השעות פחות 800$" }
+      : { label: "המרחק לפקודת הקנייה", big: usd(nx.dist), bar: null, note: "השפל של 24 השעות ועוד 1%" };
+  } else if (ns.next) {
+    head = "אין אות כרגע";
+    sub = `המחיר כבר עבר את נקודת השורט. אם לא יהיה שיא חדש, הנקודה הבאה תהיה סביב ${N(ns.next.level)}, בעוד ${inHours(ns.next.k)}.`;
+    side = { label: "הנקודה הבאה לשורט", big: usd(ns.next.level), bar: null, note: `צפויה ב${dayTime(ns.next.t)}, אם לא יהיה שיא חדש` };
+  } else {
+    head = "אין פקודה ממתינה";
+    sub = "אף אחת משתי השיטות לא מחכה עכשיו לפקודה. מה כל אחת מחכה לו, ואם יש עסקה פתוחה, כתוב בשני הכרטיסים למטה.";
+    side = { label: "ביטקוין עכשיו", big: usd(a.price), bar: null, note: "" };
+  }
+  $("now").className = cls;
+  $("flag").textContent = flag;
+  $("verdict").innerHTML = head;
+  $("heroSub").innerHTML = sub;
+  $("hsLabel").textContent = side.label; $("hsBig").textContent = side.big; $("hsNote").textContent = side.note;
+  $("hsBarBox").hidden = side.bar === null;
+  if (side.bar !== null) $("hsFill").style.width = (side.bar * 100).toFixed(1) + "%";
+  $("kicker").textContent = new Date().toLocaleString("he-IL", { timeZone: TZ, weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+  return liveSig;
+}
+
+function renderMap(a) {
+  const pts = [a.ll, a.hh, a.sLevel, a.lLevel, a.price];
+  let lo = Math.min(...pts), hi = Math.max(...pts); const pad = (hi - lo) * 0.06 || 50; lo -= pad; hi += pad;
+  const X = v => ((v - lo) / (hi - lo) * 100), clamp = x => Math.min(93, Math.max(7, x));
+  const at = (cls, v, inner, x = X(v)) => `<div class="mk ${cls}" style="left:${clamp(x).toFixed(2)}%">${inner}</div>`;
+  const sx = X(a.sLevel), lx = X(a.lLevel), close = Math.abs(sx - lx) < 22;
+  const zoneA = Math.min(sx, lx), zoneB = Math.max(sx, lx);
+  $("map").innerHTML =
+    `<div class="map-band" style="left:${X(a.ll).toFixed(2)}%;width:${(X(a.hh) - X(a.ll)).toFixed(2)}%"></div>` +
+    `<div class="map-zone" style="left:${zoneA.toFixed(2)}%;width:${(zoneB - zoneA).toFixed(2)}%"></div>` +
+    at("lvl short" + (close && sx > lx ? " row2" : ""), a.sLevel, `<span class="tag">שורט לוי 84 המשופר <span class="v">${fmt(a.sLevel)}</span></span><i class="tick"></i>`) +
+    at("lvl long" + (close && lx >= sx ? " row2" : ""), a.lLevel, `<span class="tag">לונג 3 שנים <span class="v">${fmt(a.lLevel)}</span></span><i class="tick"></i>`) +
+    at("px", a.price, `<i class="ball"></i><span class="tag">עכשיו <span class="v">${fmt(a.price)}</span></span>`) +
+    at("end", a.ll, `שפל 24 שעות <span class="v">${fmt(a.ll)}</span>`) +
+    at("end", a.hh, `שיא 24 שעות <span class="v">${fmt(a.hh)}</span>`);
+}
+
+async function tickFlows() {
+  try {
+    const r = await noServer("", { cache: "no-store" });
+    const j = await r.json();
+    if (!j.days || !j.days.length) throw new Error(j.error || "אין נתונים");
+    flowData = j; flowErr = null;
+  } catch (e) { flowErr = e; }
+  renderFlows();
+}
+function renderFlows() {
+  const svg = $("flowBars");
+  if (!flowData) {
+    $("flowSum").textContent = "—"; $("flowUnit").textContent = ""; svg.innerHTML = "";
+    $("flowText").innerHTML = flowErr
+      ? `הנתונים האלה מגיעים דרך התוכנה הקטנה שמפעילה את הדשבורד. פתחו אותו עם <span class="num">./start.sh</span> (ולא בלחיצה כפולה על הקובץ) כדי לראות אותם.`
+      : "טוען…";
+    return;
+  }
+  const nd = cfg().flowDays, f = flowSummary(flowData.days, nd), last = f.recent[f.recent.length - 1], dir = f.sum < 0 ? "out" : "in", m = money(f.sum);
+  $("flowSum").textContent = (f.sum < 0 ? "−" : "+") + m.v; $("flowSum").className = "v " + dir;
+  $("flowUnit").innerHTML = `${m.u} ${f.sum < 0 ? "יצאו" : "נכנסו"} ${nd === 1 ? "ביום המסחר האחרון" : `ב-${nd} ימי המסחר האחרונים`}`;
+  $("flowText").innerHTML =
+    `ב-15 ימי המסחר האחרונים: <b>${f.outs}</b> ימים של יציאה ו-<b>${f.ins}</b> של כניסה, בסך הכול ${f.sum15 < 0 ? "יציאה" : "כניסה"} של ${moneyText(f.sum15)}. ` +
+    (f.streak > 1 ? `${f.streak} ימים ברצף של ${f.streakSide === "out" ? "יציאות" : "כניסות"}. ` : "") +
+    `היום האחרון בטבלה: ${flowDay(last.d)}, ${last.m < 0 ? "יציאה" : "כניסה"} של ${moneyText(last.m)}. המספר של כל יום מגיע אחרי סגירת המסחר בארה"ב, בלילה לפי שעון ישראל.`;
+  const days = f.last15, n = days.length, max = Math.max(1, ...days.map(x => Math.abs(x.m))), w = 300 / n, mid = 55, hmax = 52;
+  const cs = css("--short"), cl = css("--long"), line = css("--line");
+  svg.innerHTML = `<line x1="0" x2="300" y1="${mid}" y2="${mid}" stroke="${line}" stroke-width="1" vector-effect="non-scaling-stroke"/>` +
+    days.map((x, i) => { const h = Math.max(1.5, Math.abs(x.m) / max * hmax), y = x.m < 0 ? mid : mid - h;
+      return `<rect x="${(i * w + w * 0.18).toFixed(2)}" y="${y.toFixed(2)}" width="${(w * 0.64).toFixed(2)}" height="${h.toFixed(2)}" rx="1.5" fill="${x.m < 0 ? cs : cl}"><title>${flowDay(x.d)}: ${x.m < 0 ? "יציאה" : "כניסה"} של ${fmt(Math.abs(x.m))} מיליון $</title></rect>`; }).join("");
+  $("flowFrom").textContent = flowDay(days[0].d); $("flowTo").textContent = flowDay(last.d);
+  $("flowSource").textContent = `נתוני הקרנות: Farside Investors, דרך TFTC. נבדק לאחרונה ${new Date(flowData.checked).toLocaleTimeString("he-IL", { timeZone: TZ, hour: "2-digit", minute: "2-digit" })}, מתעדכן כל חצי שעה.`;
+}
+
+function renderFall(price) {
+  if (!daily) return;
+  const c = fallContext(daily, price);
+  if (!c) return;
+  const closes = new Date(c.closesAt).toLocaleTimeString("he-IL", { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
+  const rows = [["רבע מהמקרים: עד", 0, true], ["המקרה האמצעי", 1, false], ["רבע מהמקרים: מעל", 2, true], ["1 מכל 10: מעל", 3, true]];
+  if (c.sharp) {
+    $("fallLead").innerHTML = `אתמול הביטקוין נסגר ${P(c.fall, 0)} מתחת לשיא של השבוע שלפניו (${N(c.top)}), ` +
+      `והיום הוא כרגע <b>${c.green ? "ירוק" : "אדום"}</b>. הנר נסגר ב-${closes}. ` +
+      (c.green ? `במצב כזה בעבר, השבוע שאחרי הגיע לשיא של:` : `הטבלה למטה היא למקרה שהיום ייסגר ירוק. אחרי יום אדום העלייה שבאה הייתה בממוצע קצת יותר גדולה.`);
+  } else {
+    $("fallLead").innerHTML = `כרגע אין ירידה חדה: אתמול המחיר נסגר ${P(c.fall, 0)} מתחת לשיא של השבוע שלפניו, והסף שבדקנו הוא ${P(FALL.drop, 0)}. ` +
+      `כך זה נראה במקרים שכן עברו את הסף, אילו המחיר של עכשיו היה סגירה של יום ירוק:`;
+  }
+  const max = c.bounce[3];
+  $("fallLadder").innerHTML = rows.map(([label, k, soft]) =>
+    `<span>${label}</span><div class="bar${soft ? " soft" : ""}" style="width:${(((c.bounce[k] - c.price) / (max - c.price)) * 100).toFixed(1)}%"></div><b>${usd(c.bounce[k])} <span class="muted">+${(FALL.bounce[k] * 100).toFixed(0)}%</span></b>`).join("");
+  $("fallBack").innerHTML = `חזרה לשפל של הירידה (${N(c.backTo)} ומטה) תוך 30 יום: ב-${P(FALL.back, 0)} מהמקרים. ` +
+    `אבל גם אחרי יום אדום זה קרה ב-${P(FALL.backRed, 0)}, ובכל יום בכלל ב-${P(FALL.backAny, 0)}. כלומר הנר הירוק עצמו כמעט לא מוסיף מידע.`;
+}
+
+const span = ms => { const h = Math.round(ms / 3600000), d = Math.floor(h / 24), r = h % 24;
+  return d ? `${d === 1 ? "יום" : d === 2 ? "יומיים" : d + " ימים"}${r ? ` ו-${r} שעות` : ""}` : `${h || 1} שעות`; };
+function renderTrade(tr) {
+  const card = $("tradeCard"), pill = $("tradePill");
+  if (!tr) {
+    card.classList.remove("on"); pill.className = "pill wait"; pill.textContent = "אין אות";
+    $("tradeLead").textContent = "הכלל לא נתן אות שורט בימים האחרונים. כשיהיה אות, כאן תופיע העסקה של השיטה: מחיר הכניסה, היעד, ההוספה וכמה זמן נשאר.";
+    $("tradeLine").innerHTML = ""; $("tradeMove").textContent = "—"; $("tradeMargin").textContent = ""; $("tradeTime").textContent = "—"; $("tradeTimeFill").style.width = "0";
+    return;
+  }
+  const when = new Date(tr.t).toLocaleString("he-IL", { timeZone: TZ, weekday: "long", hour: "2-digit", minute: "2-digit" });
+  const why = tr.end && tr.end.why, endWhen = tr.end ? new Date(tr.end.t).toLocaleString("he-IL", { timeZone: TZ, weekday: "long", hour: "2-digit", minute: "2-digit" }) : "";
+  card.classList.toggle("on", tr.open);
+  pill.className = "pill " + (tr.open ? "near" : why === "tp" ? "tp" : why === "add" || why === "both" ? "add" : "done");
+  pill.textContent = tr.open ? "פתוחה לפי השיטה" : why === "tp" ? "הגיעה ליעד הרווח" : why === "add" ? "הגיעה להוספה" : why === "both" ? "יעד והוספה באותו נר" : "עברו 4 ימים";
+  $("tradeLead").innerHTML = `אות שורט ב-${N(tr.price, 0, ",")} ב${when}. ` + (tr.open
+    ? `לפי השיטה: יעד הרווח ב-${N(tr.tpPrice, 0, ",")} ההוספה הראשונה ב-${N(tr.addPrice, 0, ",")} וסגירה אם אין רווח ב${dayTime(tr.deadline)}.`
+    : why === "tp" ? `המחיר הגיע ליעד הרווח (${N(tr.tpPrice, 0, ")")} ב${endWhen}. לפי השיטה, כאן העסקה נסגרת ברווח של כ-80% על הכסף שבפנים.`
+    : why === "add" ? `המחיר עלה להוספה הראשונה (${N(tr.addPrice, 0, ")")} ב${endWhen}. לפי השיטה, כאן מכפילים. מה קורה אחר כך (הוספות 2-4) לא ידוע.`
+    : why === "both" ? `בנר אחד ב${endWhen} המחיר נגע גם ביעד וגם בהוספה, ולא ידוע מה קרה קודם.`
+    : `עברו 4 ימים בלי יעד ובלי הוספה (${dayTime(tr.deadline)}). לפי כלל 4 הימים, כאן העסקה נסגרת.`);
+  const lo = tr.tpPrice, hi = tr.addPrice, X = v => Math.min(97, Math.max(3, (v - lo) / (hi - lo) * 100));
+  const at = (cls, v, inner) => `<div class="mk ${cls}" style="left:${X(v).toFixed(2)}%">${inner}</div>`;
+  $("tradeLine").innerHTML = `<div class="rail"></div>` +
+    at("lab tp", tr.tpPrice, `<span>יעד <span class="v">${fmt(tr.tpPrice)}</span></span><i class="tick"></i>`) +
+    at("lab", tr.price, `<span>אות <span class="v">${fmt(tr.price)}</span></span><i class="tick"></i>`) +
+    at("lab ad", tr.addPrice, `<span>הוספה <span class="v">${fmt(tr.addPrice)}</span></span><i class="tick"></i>`) +
+    at("now", tr.now, `<i class="ball"></i><span>עכשיו <span class="v">${fmt(tr.now)}</span></span>`);
+  const m = tr.move;
+  $("tradeMove").className = m >= 0 ? "with" : "against";
+  $("tradeMove").innerHTML = `${m >= 0 ? "ירד" : "עלה"} <span class="num">${Math.abs(m * 100).toFixed(1)}%</span> ${m >= 0 ? "(בכיוון השורט)" : "(נגד השורט)"}`;
+  $("tradeMargin").innerHTML = `במינוף 17: <span class="num">${m >= 0 ? "+" : "−"}${Math.abs(tr.marginMove * 100).toFixed(0)}%</span> על הכסף שבפנים`;
+  $("tradeTime").textContent = tr.open ? `נשארו ${span(tr.deadline - Date.now())}` : `הסתיימה ב${endWhen || dayTime(tr.deadline)}`;
+  $("tradeTimeFill").style.width = (Math.min(1, tr.elapsed / tr.span) * 100).toFixed(1) + "%";
+}
+function tradeAlerts(tr) {
+  const { near } = cfg();
+  const key = tr ? `${tr.t}:${tr.end ? tr.end.why : "open"}:${tr.open && near && (tr.now - tr.tpPrice <= near) ? "nearTp" : ""}${tr.open && near && (tr.addPrice - tr.now <= near) ? "nearAdd" : ""}` : "none";
+  if (tradeSeen === null) { tradeSeen = key; return; }
+  if (key === tradeSeen || !tr) { tradeSeen = key; return; }
+  tradeSeen = key;
+  if (!tr.open) {
+    const why = tr.end.why;
+    if (why === "tp") notify("לפי השיטה: יעד הרווח", `המחיר הגיע ל-${usd(tr.tpPrice)}, 4.7% מתחת לאות. בשיטת לוי8 זו נקודת היציאה ברווח.`);
+    else if (why === "add" || why === "both") notify("לפי השיטה: ההוספה הראשונה", `המחיר עלה ל-${usd(tr.addPrice)}, 5.05% מעל האות. בשיטת לוי8 כאן מכפילים.`);
+    else notify("לפי השיטה: עברו 4 ימים", "בלי יעד ובלי הוספה. לפי כלל 4 הימים, כאן העסקה נסגרת.");
+  } else if (key.endsWith("nearTp")) notify("מתקרב ליעד הרווח של השיטה", `עד ${usd(tr.tpPrice)} נשארו ${usd(tr.now - tr.tpPrice)}.`);
+  else if (key.endsWith("nearAdd")) notify("מתקרב להוספה הראשונה של השיטה", `עד ${usd(tr.addPrice)} נשארו ${usd(tr.addPrice - tr.now)}.`);
+}
+
+function renderTaker() {
+  const tf = takerFlow(state, 24), svg = $("tkBars");
+  if (!tf) {
+    $("tkShare").textContent = "—"; $("tkUnit").textContent = ""; svg.innerHTML = ""; $("tkSplit").hidden = true;
+    $("tkText").textContent = "הנתון הזה מגיע רק מ-Binance. כרגע המחירים מגיעים מ-Bybit, ולכן הוא לא זמין עד ש-Binance תחזור.";
+    return;
+  }
+  $("tkSplit").hidden = false;
+  const more = tf.share >= 0.5, pct = x => (x * 100).toFixed(1) + "%";
+  $("tkShare").textContent = pct(tf.share); $("tkShare").className = "v " + (more ? "in" : "out");
+  $("tkUnit").textContent = "מהמסחר היו קונים, ב-24 השעות האחרונות";
+  $("tkSplit").firstElementChild.style.flex = tf.share; $("tkSplit").lastElementChild.style.flex = 1 - tf.share;
+  $("tkText").innerHTML = `קונים שקנו במחיר השוק עשו <b class="num">${pct(tf.share)}</b> מהמסחר ב-Binance, ומוכרים <b class="num">${pct(1 - tf.share)}</b>. ` +
+    `ההפרש: <span class="glue"><b class="num">${fmt(Math.abs(tf.net))}</b> ביטקוין</span> לטובת ה${tf.net >= 0 ? "קונים" : "מוכרים"}. בשעה האחרונה: <b class="num">${pct(tf.lastHour)}</b> קונים.`;
+  const hs = tf.hourly, w = 300 / hs.length, mid = 55, dev = Math.max(0.02, ...hs.map(x => Math.abs(x.share - 0.5)));
+  svg.innerHTML = `<line x1="0" x2="300" y1="${mid}" y2="${mid}" stroke="${css("--line")}" stroke-width="1" vector-effect="non-scaling-stroke"/>` +
+    hs.map((x, i) => { const d = x.share - 0.5, h = Math.max(1.5, Math.abs(d) / dev * 50), y = d >= 0 ? mid - h : mid;
+      return `<rect x="${(i * w + w * 0.18).toFixed(2)}" y="${y.toFixed(2)}" width="${(w * 0.64).toFixed(2)}" height="${h.toFixed(2)}" rx="1.5" fill="${d >= 0 ? css("--long") : css("--short")}"><title>${new Date(x.t).toLocaleTimeString("he-IL", { timeZone: TZ, hour: "2-digit", minute: "2-digit" })}: ${pct(x.share)} קונים</title></rect>`; }).join("");
+  const hm = x => new Date(x).toLocaleTimeString("he-IL", { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
+  $("tkFrom").textContent = hm(hs[0].t); $("tkTo").textContent = hm(hs[hs.length - 1].t);
+}
+
+async function tickFG() {
+  try {
+    const r = await fetch("https://api.alternative.me/fng/?limit=30", { cache: "no-store" });
+    const j = await r.json();
+    fgData = j.data.map(x => ({ v: +x.value, t: +x.timestamp * 1000 })).reverse();
+    fgErr = null;
+  } catch (e) { fgErr = e; }
+  renderFG();
+}
+function renderFG() {
+  if (!fgData || !fgData.length) { $("fgText").textContent = fgErr ? "אין כרגע חיבור למדד. הדף ינסה שוב בעוד שעה." : "טוען…"; return; }
+  const zoneColor = { xfear: css("--short"), fear: css("--warn"), neutral: css("--muted"), greed: css("--long"), xgreed: css("--accent") };
+  const last = fgData[fgData.length - 1], z = fgZone(last.v), prev = fgData.length > 7 ? fgData[fgData.length - 8] : null;
+  const P = v => { const a = Math.PI * (1 - v / 100); return [100 + 80 * Math.cos(a), 100 - 80 * Math.sin(a)]; };
+  const arc = (a, b, c) => { const [x1, y1] = P(a), [x2, y2] = P(b); return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} A80 80 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="${c}" stroke-width="16" fill="none"/>`; };
+  const [nx, ny] = P(last.v);
+  $("fgDial").innerHTML = arc(0, 24, zoneColor.xfear) + arc(25, 44, zoneColor.fear) + arc(45, 55, zoneColor.neutral) + arc(56, 75, zoneColor.greed) + arc(76, 100, zoneColor.xgreed) +
+    `<line x1="100" y1="100" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="${css("--ink")}" stroke-width="4" stroke-linecap="round"/><circle cx="100" cy="100" r="7" fill="${css("--ink")}"/>` +
+    `<text x="14" y="114" font-size="11" fill="${css("--muted")}" font-family="${css("--font-body")}">פחד</text><text x="186" y="114" font-size="11" fill="${css("--muted")}" text-anchor="end" font-family="${css("--font-body")}">חמדנות</text>`;
+  $("fgValue").textContent = last.v; $("fgValue").style.color = zoneColor[z.key]; $("fgLabel").textContent = z.he;
+  const days = fgData.filter(x => fgZone(x.v).key === z.key).length;
+  $("fgText").innerHTML = `היום המדד על <b>${last.v}</b>, ${z.he}.` + (prev ? ` לפני שבוע הוא היה ${prev.v}.` : "") + ` ב-${days} מתוך ${fgData.length} הימים האחרונים הוא היה ב"${z.he}".`;
+  const w = 300 / fgData.length;
+  $("fgBars").innerHTML = `<line x1="0" x2="300" y1="40" y2="40" stroke="${css("--line")}" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>` +
+    fgData.map((x, i) => { const h = Math.max(2, x.v / 100 * 78); return `<rect x="${(i * w + w * 0.15).toFixed(2)}" y="${(80 - h).toFixed(2)}" width="${(w * 0.7).toFixed(2)}" height="${h.toFixed(2)}" rx="1.5" fill="${zoneColor[fgZone(x.v).key]}"><title>${new Date(x.t).toLocaleDateString("he-IL", { timeZone: TZ })}: ${x.v}</title></rect>`; }).join("");
+  const d = t => new Date(t).toLocaleDateString("he-IL", { timeZone: TZ, day: "numeric", month: "numeric" });
+  $("fgFrom").textContent = d(fgData[0].t); $("fgTo").textContent = d(last.t);
+}
+
+function alerts(a) {
+  const { near } = cfg();
+  for (const side of ["short"]) {
+    const nx = a.next[side], key = Math.round(nx.level);
+    if (nx.state === "near" && nearKey[side] !== key) {
+      nearKey[side] = key;
+      notify(`מתקרב לנקודת הכניסה ל${NAME[side]}`, `נשארו ${usd(nx.dist)}, עד ${usd(nx.level)}.`);
+    } else if (nx.state !== "near" && (nx.state !== "armed" || nx.dist > near * 1.5)) nearKey[side] = null;
+  }
+  const live = a.signals.find(s => s.live);
+  if (live) { const key = live.side + live.t; if (key !== lastSigKey) { lastSigKey = key; notify(`אות ${NAME[live.side]} לפי הכלל`, `במחיר ${usd(live.price)}.`); } }
+}
+
+function render() {
+  if (!state) return;
+  const { amt, hours, near } = cfg(), a = analyze(state, amt, hours, near);
+  const LV = leviNow(a.price);
+  a.signals = [];
+  a.lines = LV ? chartLines(LV.v, LV.v84) : []; a.events = LV ? methodEvents(LV.r, LV.r84) : [];
+  a.next.long = leviNext(LV, a.price); a.lLevel = a.next.long.level;
+  a.next.short = shortNext(LV, a.price); a.sLevel = a.next.short.level;
+  a.path = a.path.map(x => ({ ...x, s: a.sLevel, l: a.lLevel }));
+  $("price").textContent = usd(a.price, 2);
+  const ref = state.length > 48 ? state[state.length - 49].c : null;
+  if (ref) { const ch = a.price / ref - 1; $("chg").textContent = `${ch >= 0 ? "+" : "−"}${Math.abs(ch * 100).toFixed(1)}%`; $("chg").className = "chg num " + (ch >= 0 ? "up" : "down"); $("chg").title = "שינוי ב-24 השעות האחרונות"; }
+  $("hh").textContent = usd(a.hh, 2); $("ll").textContent = usd(a.ll, 2);
+  const rng = a.hh - a.ll, pct = rng / a.price * 100;
+  $("range").textContent = `${usd(rng)} · ${pct.toFixed(1)}%`;
+  const ms = $("mstate");
+  let ratio = null;
+  if (daily) {
+    const d = daily.slice(0, -1).slice(-30).map(b => (b.h - b.l) / b.c * 100).sort((x, y) => x - y);
+    const med = d[Math.floor(d.length / 2)]; ratio = pct / med;
+    if (ratio >= 1.5) { ms.className = "pill move"; ms.textContent = "תנועה חזקה"; }
+    else if (ratio <= 0.75) { ms.className = "pill calm"; ms.textContent = "שקט מהרגיל"; }
+    else { ms.className = "pill wait"; ms.textContent = "יום רגיל"; }
+    $("mexplain").innerHTML = `ביום רגיל בחודש האחרון המחיר זז <span class="num">${med.toFixed(1)}%</span> בין השיא לשפל. ב-${hours} השעות האחרונות הוא זז <span class="num">${pct.toFixed(1)}%</span>, פי <span class="num">${ratio.toFixed(1)}</span>.`;
+  }
+  const ch = ref ? a.price / ref - 1 : null;
+  $("dek").innerHTML =
+    `<span class="stat">ביטקוין <b class="num">${usd(a.price)}</b></span>` +
+    (ch === null ? "" : `<span class="stat">24 שעות <b class="num ${ch >= 0 ? "up" : "down"}">${ch >= 0 ? "+" : "−"}${Math.abs(ch * 100).toFixed(1)}%</b></span>`) +
+    `<span class="stat">טווח היממה <b class="num">${usd(rng)}</b></span>` +
+    (ratio === null ? "" : `<span class="stat">תנועה <b class="num">פי ${ratio.toFixed(1)}</b> מיום רגיל</span>`);
+
+  const custom = amt !== 800 || hours !== 24;
+  $("customNote").hidden = !custom;
+  if (custom) $("customNote").innerHTML = `מוצג כלל שונה מלוי8: <b class="num">${usd(amt)}</b> ו-<b class="num">${hours}</b> שעות, במקום 800$ ו-24 שעות. זה "מה היה אילו". <button type="button" onclick="resetRule()">חזרה לכלל של לוי8</button>`;
+  showOutputs();
+  const liveSig = renderHeadline(a);
+  renderMap(a);
+  renderL84(LV, a.price); l84Alerts(LV); renderLevi(LV, a.price); leviAlerts(LV);
+  renderFall(a.price); renderTaker();
+  const tr = lastTrade(state, amt, hours, Date.now());
+  renderTrade(tr);
+
+  const events = LV ? methodEvents(LV.r, LV.r84) : [];
+  $("signals").innerHTML = events.length ? events.slice(-6).reverse().map(e =>
+    `<div class="srow"><span class="sbadge ${e.side}">${e.side === "short" ? "שורט לוי 84" : "לונג 3 שנים"}</span>` +
+      `<span class="num">${usd(e.price)}</span><span class="swhen">ב${whenFull(e.t)}</span><span>${EVENT_NAME[e.kind]}</span></div>`
+  ).join("") : `<span class="muted">${LV ? "אין כניסות או יציאות בתקופה שנבדקה." : "טוען נרות של 125 ימים…"}</span>`;
+
+  const close = a.next.short.state === "near" || a.next.long.state === "near";
+  document.title = liveSig ? `אות ${NAME[liveSig.side]} · ${fmt(liveSig.price)}` : close ? `קרוב · BTC ${fmt(a.price)}` : `BTC ${fmt(a.price)} · רמות כניסה`;
+  alerts(a);
+
+  calcA = a; renderPos(); renderCycle();
+  if (!entryTouched) $("entry").value = Math.round(a.price);
+  drawChart(a); renderLadder();
+  pcLive(a.price);
+}
+
+function renderLadder() {
+  const mults = $("mults").value.split(/[,\s]+/).map(Number).filter(x => x > 0).slice(0, 8);
+  const p = { side: $("side").value, lev: Math.max(1, +$("lev").value || 1), base: Math.max(1, +$("base").value || 1),
+    mults: mults.length ? mults : [1], entry: +$("entry").value || 0, f: Math.min(100, Math.max(10, +$("frac").value || 95)) / 100, mmr: 0.005, tp: 0.8 };
+  calcButtons(p);
+  if (!p.entry) return;
+  const rows = ladder(p), last = rows[rows.length - 1];
+  $("ladder").innerHTML = rows.map(r => `<tr><td>${r.k + 1}</td><td class="num">${usd(r.add)}</td><td class="num">${usd(r.price)}</td><td class="num">${usd(r.avg)}</td><td class="num">${usd(r.liq)}</td><td class="num">${usd(r.total)}</td><td class="num">${usd(r.tp)}</td></tr>`).join("");
+  const pct = Math.abs(last.liq - p.entry) / p.entry * 100;
+  $("ladderSum").innerHTML = `כל ה-<span class="num">${usd(last.total)}</span> נמחקים אם המחיר מגיע ל-<span class="num">${usd(last.liq)}</span>, כלומר ${p.side === "short" ? "עלייה" : "ירידה"} של <span class="num">${pct.toFixed(1)}%</span> מהכניסה הראשונה.`;
+}
+
+let calcA = null;
+function calcButtons(p) {
+  document.querySelectorAll("[data-lev]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.lev === p.lev)));
+  document.querySelectorAll("[data-entry]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.entry === "auto" && !entryTouched)));
+  $("entryHint").textContent = !entryTouched
+    ? "השער הנוכחי של הביטקוין. הוא מתעדכן לבד עם השוק."
+    : "מחיר שבחרת. הוא נשאר קבוע עד שתשנה אותו או תלחץ \"השער הנוכחי\". אפשר גם להקליד כל מחיר.";
+  document.querySelectorAll("[data-base]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.base === p.base)));
+  $("baseHint").innerHTML = `${N(p.base)} שלך במינוף ${fmt(p.lev)}: עסקה בגודל ${N(p.base * p.lev, 0, ".")} כל הוספה בטבלה היא כפולה של הסכום הזה.`;
+  $("levHint").textContent = `כל דולר שלך מזיז ${fmt(p.lev)} דולר בעסקה. ככל שהמינוף גבוה יותר, הליקווידציה קרובה יותר.`;
+}
+function setEntry(how) {
+  const cur = +$("entry").value || 0;
+  if (how === "auto") entryTouched = false;
+  else if (how === "+500" || how === "-500") { $("entry").value = Math.max(1, cur + +how); entryTouched = true; }
+  else if (calcA) { $("entry").value = Math.round(how === "short" ? calcA.sLevel : calcA.lLevel); entryTouched = true; }
+  render(); renderLadder();
+}
+
+const POS_FIELDS = ["posSym", "posSide", "posLev", "posSize", "posMargin", "posAvg", "posLiq", "posFair", "posUpnl", "posMr", "posAdds", "posBefore"];
+const POS_BLANK = { posSym: "BTC", posSide: "long", posAdds: "1,2,4,8", posBefore: "5" };
+const mexcDays = {};
+const mexc = {};
+const coinOf = s => (s.posSym || "BTC").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 15) || "BTC";
+async function tickMexc() {
+  await Promise.all([...new Set(positions.map(coinOf))].map(async c => {
+    try { const r = await noServer("" + c, { cache: "no-store" }); mexc[c] = r.ok ? await r.json() : null; } catch (e) { mexc[c] = null; }
+    const d = mexcDays[c];
+    if (!d || Date.now() - d.at > (d.days ? 600000 : 60000)) {
+      mexcDays[c] = { at: Date.now(), days: d && d.days };
+      try { const r = await noServer("" + c, { cache: "no-store" }); if (r.ok) mexcDays[c].days = (await r.json()).days; } catch (e) {}
+    }
+  }));
+  renderPos();
+}
+let positions = [{ ...POS_BLANK }], posSel = 0;
+const asList = s => Array.isArray(s && s.positions) ? s.positions : s && typeof s === "object" && Object.keys(s).length ? [s] : null;
+const fillPos = () => { const s = positions[posSel]; POS_FIELDS.forEach(k => $(k).value = s[k] != null ? s[k] : POS_BLANK[k] || ""); };
+function loadPositions(list, draw) {
+  if (!list || !list.length) return;
+  positions = list.slice(0, 6).map(s => ({ ...POS_BLANK, ...s })); posSel = Math.min(posSel, positions.length - 1);
+  fillPos(); if (draw) { renderPos(); tickMexc(); }
+}
+try { loadPositions(asList(JSON.parse(localStorage.getItem("btcPosition") || "null")), false); } catch (e) {}
+fillPos();
+noServer("", { cache: "no-store" }).then(r => r.ok ? r.json() : null)
+  .then(s => { const list = asList(s); if (list) { try { localStorage.setItem("btcPosition", JSON.stringify({ positions: list })); } catch (e) {} loadPositions(list, true); } }).catch(() => {});
+let posTimer = null;
+function savePos() {
+  positions[posSel] = Object.fromEntries(POS_FIELDS.map(k => [k, $(k).value]));
+  const body = JSON.stringify({ positions });
+  try { localStorage.setItem("btcPosition", body); } catch (e) {}
+  clearTimeout(posTimer);
+  posTimer = setTimeout(() => noServer("", { method: "POST", headers: { "Content-Type": "application/json" }, body }).catch(() => {}), 400);
+}
+function posPlan(s) {
+  const coin = coinOf(s), m = mexc[coin] || null, long = s.posSide !== "short";
+  const adds = String(s.posAdds || "").split(/[,\s]+/).map(Number).filter(x => x > 0).slice(0, 6);
+  const before = Math.min(90, Math.max(1, +s.posBefore || 10));
+  const p = { side: long ? "long" : "short", lev: +s.posLev, size: +s.posSize, margin: +s.posMargin,
+    avg: +s.posAvg, liq: +s.posLiq, adds, f: 1 - before / 100, tp: 0.8 };
+  const step = m && m.step ? m.step : coin === "BTC" ? 0.0001 : null;
+  const typed = String(s.posAvg || "").split(".")[1];
+  const pd = m && m.scale != null ? m.scale : Math.max(1, typed ? typed.length : 0);
+  const qd = step ? Math.max(0, Math.round(-Math.log10(step))) : 4;
+  const fair = +s.posFair, upnl = s.posUpnl === "" || s.posUpnl == null ? null : +s.posUpnl;
+  if (step && fair > 0 && p.size > 0) p.qty = mexcQty(p.size, fair, step);
+  if (p.qty && upnl != null) p.avg = mexcAvg(p.avg, fair, upnl, p.qty, p.side);
+  let rate = coin === "BTC" ? MEXC_RATIO_RATE : null;
+  if (p.qty && +s.posMr > 0) {
+    const pnl = upnl != null ? upnl : p.qty * (long ? fair - p.avg : p.avg - fair);
+    rate = ratioRate(+s.posMr, p.margin, pnl, p.qty, fair) || rate;
+  }
+  const price = m ? m.fair : coin === "BTC" && calcA ? calcA.price : null;
+  const empty = ["posLev", "posSize", "posMargin", "posAvg", "posLiq"].some(k => !s[k]);
+  return { s, coin, m, p, long, before, pd, qd, rate, price, empty, rows: empty ? null : positionLadder(p) };
+}
+function renderPos() {
+  const plans = positions.map(posPlan);
+  $("posCards").innerHTML = plans.map((x, i) => posCard(i, x)).join("");
+  const x = plans[posSel], { p, rows, price, long, before, pd, qd, coin } = x;
+  const dp = pd > 2 ? pd : 0;
+  $("posWhich").textContent = $("posWhich2").textContent = coin + "USDT";
+  $("posQtyHead").textContent = "כמות " + coin;
+  $("posTable").innerHTML = ""; $("posSum").innerHTML = "";
+  if (x.empty) $("posEdit").open = true;
+  if (x.empty) { $("posNext").innerHTML = `<span class="muted">ממלאים את חמשת המספרים מהמסך של הפוזיציה בבורסה: מינוף, Size, Margin, Avg. Price ו-Liq. Price.</span>`; return; }
+  if (!rows) { $("posNext").innerHTML = `<span class="err">המספרים לא מסתדרים לפוזיציה אחת. בדוק את הכיוון: ב${long ? "לונג הליקווידציה מתחת" : "שורט הליקווידציה מעל"} למחיר הממוצע.</span>`; return; }
+  $("posTable").innerHTML = rows.map(r => `<tr class="${r.k === 0 ? "now" : r.k === 1 ? "first" : ""}"><td>${r.k === 0 ? "הפוזיציה עכשיו" : "פקודה " + r.k}</td>` +
+    `<td class="num">${usd(r.add, 2)}</td><td class="num">${usd(r.value)}</td><td class="num">${fmt(r.value / r.price, qd)}</td><td class="num">${usd(r.price, pd)}</td><td class="num">${usd(r.avg, pd)}</td>` +
+    `<td class="num">${usd(r.liq, pd)}</td><td class="num">${usd(r.total, 2)}</td><td class="num">${usd(r.tp, pd)}</td></tr>`).join("");
+  const now = rows[0], first = rows[1], last = rows[rows.length - 1];
+  const toLiq = price ? Math.abs(price - now.liq) / price * 100 : null;
+  let text = price ? `המחיר עכשיו ${N(price, dp)}, הליקווידציה ב-${N(now.liq, dp, ",")} עוד ${toLiq.toFixed(1)}% ${long ? "ירידה" : "עלייה"}. ` : "";
+  if (first) {
+    const passed = price && (long ? price <= first.price : price >= first.price);
+    text += `לפי התוכנית שלך, ההוספה הראשונה במחיר ${N(first.price, dp, ",")} כשנשארו ${before}% מהדרך לליקווידציה: מרג'ין של ${N(first.add, 2, ",")} שזה ${N(first.value)} בעסקה במינוף ${fmt(p.lev)}. `
+      + (passed ? `<span class="err">המחיר כבר עבר את הנקודה הזאת.</span>`
+        : price ? `עד שם עוד ${N(Math.abs(price - first.price), dp)} (${(Math.abs(price - first.price) / price * 100).toFixed(1)}%).` : "");
+  }
+  $("posNext").innerHTML = text;
+  if (rows.length > 1) {
+    const extra = last.total - now.total, move = price ? Math.abs(price - last.liq) / price * 100 : null;
+    $("posSum").innerHTML = `אם כל ${rows.length - 1} ההוספות נכנסות (${rows.length} כניסות בסך הכול): צריך להכין בצד עוד ${N(extra, 0, ",")} סה"כ ${N(last.total, 0, "")} בפנים, `
+      + `והליקווידציה האחרונה ב-${N(last.liq, dp, "")}${move !== null ? `, ${long ? "ירידה" : "עלייה"} של ${move.toFixed(1)}% מהמחיר עכשיו` : ""}. אם המחיר מגיע לשם, כל הסכום הזה נמחק.`;
+  }
+}
+
+function posCard(i, x) {
+  const { p, coin, m, price, rate, pd, qd, long } = x;
+  const f = (v, d) => fmt(v, d);
+  const cut2 = v => (Math.trunc(Math.abs(v) * 100) / 100).toFixed(2);
+  const open = `<div class="mx${i === posSel ? " sel" : ""}" dir="ltr" data-i="${i}" role="button" tabindex="0" aria-pressed="${i === posSel}">`
+    + `<div class="mx-top"><span class="mx-coin" aria-hidden="true">${coin === "BTC" ? "₿" : coin[0]}</span><b class="mx-sym">${coin}USDT</b><span class="mx-type">Perpetual</span></div>`;
+  const msg = t => `${open}<p class="mx-he" dir="rtl">${t}</p></div>`;
+  if (x.empty) return msg("חסרים נתונים. לוחצים כאן וממלאים אותם בטופס למטה.");
+  if (!x.rows) return msg(`<span class="mx-err">המספרים לא מסתדרים לפוזיציה אחת: ב${long ? "לונג הליקווידציה מתחת" : "שורט הליקווידציה מעל"} למחיר הממוצע.</span>`);
+  if (!price) return msg(`אין כרגע מחיר של ${coin} מ-MEXC. מנסה שוב כל 3 שניות.`);
+  const s = positionNow(p, price, rate, m ? m.last : null), up = s.pnl >= 0;
+  const away = Math.abs(price - p.liq), dp = pd > 2 ? pd : 0;
+  const note = p.qty ? `כמות: ${f(p.qty, qd)} ${coin}. ` + (m ? "המחירים חיים מ-MEXC, מתעדכנים כל 3 שניות." : "אין כרגע חיבור ל-MEXC, אז המחיר הוא של Binance.")
+    : "כדי שהמספרים יהיו בדיוק כמו ב-MEXC, צריך להעתיק גם את ה-Fair Price מאותו מסך.";
+  return open
+    + `<span class="mx-mode">Isolated ${f(p.lev)}X ${long ? "Long" : "Short"}</span>`
+    + `<div class="mx-pnl"><span class="mx-l">Unrealized PNL (USDT)</span><b class="mx-v ${up ? "up" : "down"}">${up ? "+" : "-"}${f(Math.abs(s.pnl), 4)}[${up ? "+" : "-"}${cut2(s.roi)}%]</b></div>`
+    + `<div class="mx-grid">`
+    + `<div><span class="mx-l">Size(USDT)</span><b>${f(p.qty ? s.value : p.size, 4)}</b></div>`
+    + `<div><span class="mx-l">Margin(USDT)</span><b>${f(p.margin, 4)}</b></div>`
+    + `<div class="mx-end"><span class="mx-l">Margin Ratio*</span><b>${s.ratio == null ? "—" : s.ratio.toFixed(2) + "%"}</b></div>`
+    + `<div><span class="mx-l">Avg. Price</span><b>${f(+x.s.posAvg, pd)}</b></div>`
+    + `<div><span class="mx-l">${m ? "Fair Price" : "Price (Binance)"}</span><b>${f(price, pd)}</b></div>`
+    + `<div class="mx-end"><span class="mx-l">Liq. Price</span><b>${f(p.liq, pd)}</b></div>`
+    + `</div>`
+    + `<div class="mx-bar"><div class="mx-track"><div class="mx-fill" style="width:${(s.used * 100).toFixed(1)}%"></div></div></div>`
+    + `<p class="mx-he" dir="rtl">${s.used > 0
+      ? `המחיר עשה ${(s.used * 100).toFixed(0)}% מהדרך מהמחיר הממוצע לליקווידציה. עוד ${N(away, dp)} (${s.toLiq.toFixed(1)}%) ${long ? "ירידה" : "עלייה"} עד שם.`
+      : `הפוזיציה ברווח: המחיר ${long ? "מעל" : "מתחת ל"}מחיר הממוצע. הליקווידציה רחוקה ${N(away, dp)}.`}</p>`
+    + tipsBlock(x, price)
+    + `<p class="mx-he mx-note" dir="rtl">${note} * Margin Ratio מחושב כמו ב-MEXC${rate != null && +x.s.posMr > 0 ? ", לפי האחוז שהועתק מהמסך" : ""}.</p></div>`;
+}
+
+function tipsBlock(x, price) {
+  const { p, coin, pd, long } = x, d = mexcDays[coin];
+  const top = long ? "השיא" : "השפל";
+  const name = { tp: "יעד הרווח של השיטה (80%)", d1: `${top} של היום`, d7: `${top} של 7 ימים`, d30: `${top} של 30 ימים` };
+  const pts = chartTips(d && d.days, p, price);
+  const rows = pts.map(t => `<li><span>${t.keys.map(k => name[k]).join(" + ")}</span>`
+    + `<b class="num">${fmt(t.price, pd)}</b><span class="num">עוד ${t.dist.toFixed(1)}%</span>`
+    + `<span class="num ${t.pnl >= 0 ? "up" : "down"}">${t.pnl >= 0 ? "+" : "-"}${usd(Math.abs(t.pnl), 2)} (${t.roi >= 0 ? "+" : "-"}${Math.abs(t.roi).toFixed(0)}%)</span></li>`).join("");
+  const none = !(d && d.days) ? `<li class="mx-note">אין כרגע נרות יומיים מ-MEXC, אז מוצג רק היעד.</li>` : "";
+  return `<div class="mx-tips" dir="rtl"><p class="mx-he"><b>טיפים מהגרף:</b> המקומות שבהם המחיר ${long ? "נעצר וירד" : "נעצר ועלה"} לאחרונה, `
+    + `לפני המחיר עכשיו, והרווח אם הוא מגיע אליהם. <span class="mx-note">לא המלצה ולא נבדק שזה עובד: אלה רק נקודות על הגרף, ההחלטה שלך.</span></p>`
+    + `<ul>${rows}${none}</ul></div>`;
+}
+
+const EVENT_NAME = { entry: "כניסה", dca: "הוספה", tp: "יציאה ביעד הרווח", tp5: "מכירת הכניסה החמישית", stop: "יציאה בסטופ" };
+function drawChart(a) {
+  const cv = $("chart"), dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  if (!W) return;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const n = Math.min(96, state.length), first = state.length - n, bars = state.slice(first);
+  const main = a.lines.filter(x => x.main);
+  const padL = 8, padR = 74, padT = 16, padB = 24, pw = W - padL - padR, bottom = H - padB;
+  let lo = Math.min(a.price, ...bars.map(b => b.l), ...main.map(x => x.level)), hi = Math.max(a.price, ...bars.map(b => b.h), ...main.map(x => x.level));
+  const mg = (hi - lo) * 0.05; lo -= mg; hi += mg;
+  const cw = pw / n, X = i => padL + cw * (i + 0.5), Y = v => padT + (bottom - padT) * (hi - v) / (hi - lo), nowX = padL + cw * n;
+  const ink = css("--ink"), muted = css("--muted"), line = css("--line"), cs = css("--short"), cl = css("--long"), acc = css("--accent"), surf = css("--surface"), tint = css("--tint");
+  const numFont = `12px ${css("--font-num")}`, bodyFont = `13px ${css("--font-body")}`;
+  const lines = a.lines.filter(x => x.main || (x.level > lo && x.level < hi)), color = x => x.side === "short" ? cs : cl;
+  const tags = [{ v: a.price, c: acc }, ...lines.map(x => ({ v: x.level, c: color(x) }))].map(t => ({ ...t, y: Y(t.v) })).sort((p, q) => p.y - q.y);
+  for (let i = 1; i < tags.length; i++) if (tags[i].y - tags[i - 1].y < 18) tags[i].y = tags[i - 1].y + 18;
+  g.font = numFont; g.textBaseline = "middle"; g.textAlign = "left"; g.lineWidth = 1;
+  const gs = [250, 500, 1000, 2000, 2500, 5000, 10000].find(s => (hi - lo) / s <= 6) || 20000;
+  for (let v = Math.ceil(lo / gs) * gs; v < hi; v += gs) { g.strokeStyle = line; g.beginPath(); g.moveTo(padL, Y(v)); g.lineTo(W - padR, Y(v)); g.stroke();
+    if (tags.every(t => Math.abs(t.y - Y(v)) > 15)) { g.fillStyle = muted; g.fillText(fmt(v), W - padR + 8, Y(v)); } }
+  g.textAlign = "center"; g.textBaseline = "alphabetic"; g.fillStyle = muted; g.font = numFont;
+  let lastX = -1e9;
+  for (let i = 0; i < n; i++) {
+    const tt = bars[i].t, il = ilParts(tt), x = X(i), day = il.h === 0;
+    if (il.m !== 0 || il.h % 12 !== 0 || (!day && pw < 520)) continue;
+    if (x < padL + 24 || x > W - padR - 20 || Math.abs(x - nowX) < 44 || x - lastX < 64) continue;
+    g.font = day ? bodyFont : numFont;
+    g.fillText(day ? new Date(tt).toLocaleDateString("he-IL", { timeZone: TZ, weekday: "long" }) : "12:00", x, H - 6); lastX = x;
+  }
+  g.font = bodyFont; g.fillStyle = ink; g.fillText("עכשיו", nowX, H - 6);
+  const bw = Math.max(1, Math.min(9, cw * 0.7));
+  bars.forEach((b, i) => { g.strokeStyle = g.fillStyle = b.c >= b.o ? muted : ink; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(X(i), Y(b.h)); g.lineTo(X(i), Y(b.l)); g.stroke();
+    const y0 = Y(Math.max(b.o, b.c)), y1 = Y(Math.min(b.o, b.c)); g.fillRect(X(i) - bw / 2, y0, bw, Math.max(1, y1 - y0)); });
+  g.font = bodyFont; g.textAlign = "left"; g.textBaseline = "middle"; g.direction = "rtl";
+  let used = [];
+  [...lines].sort((p, q) => q.main - p.main).forEach(x => {
+    const y = Y(x.level), text = `${x.side === "short" ? "שורט" : "לונג"}: ${x.name}`, w = g.measureText(text).width;
+    g.strokeStyle = color(x); g.lineWidth = x.main ? 2.5 : 1; g.beginPath(); g.moveTo(padL, y); g.lineTo(W - padR, y); g.stroke();
+    let ty = y - 11 < padT ? y + 12 : y - 11;
+    const free = v => used.every(u => Math.abs(u - v) >= 18);
+    if (!free(ty)) ty = [y + 12, y - 29, y + 30].find(v => v > padT && v < bottom && free(v)) || ty;
+    used.push(ty);
+    g.globalAlpha = 0.85; g.fillStyle = surf; g.fillRect(padL + 2, ty - 8.5, w + 8, 17); g.globalAlpha = 1;
+    g.textAlign = "right"; g.fillStyle = color(x); g.fillText(text, padL + 6 + w, ty); g.textAlign = "left";
+  });
+  g.direction = "ltr";
+  g.textAlign = "center"; g.font = "16px " + css("--font-body");
+  a.events.forEach(e => { const i = bars.findIndex(b => b.t === e.t); if (i < 0) return;
+    const buy = (e.side === "long") === (e.kind === "entry" || e.kind === "dca");
+    const y = Y(e.price) + (buy ? 11 : -11); g.lineWidth = 3; g.strokeStyle = surf; g.fillStyle = color(e);
+    g.strokeText(buy ? "▲" : "▼", X(i), y); g.fillText(buy ? "▲" : "▼", X(i), y); });
+  g.strokeStyle = acc; g.lineWidth = 1; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(padL, Y(a.price)); g.lineTo(W - padR, Y(a.price)); g.stroke(); g.setLineDash([]);
+  g.font = numFont; g.textAlign = "left"; g.textBaseline = "middle";
+  tags.forEach(t => { g.fillStyle = t.c; g.fillRect(W - padR + 2, t.y - 8.5, padR - 4, 17); g.fillStyle = surf; g.fillText(fmt(t.v), W - padR + 7, t.y + 0.5); });
+}
+
+const pc = { range: "week", step: "1h", bars: null, hover: -1, req: 0, geo: null };
+try { const s = JSON.parse(localStorage.getItem("btcChart") || "{}"); if (CHART_RANGES[s.range]) pc.range = s.range; if (CHART_STEPS[s.step]) pc.step = s.step; } catch (e) {}
+const pcWhen = (t, opt) => new Date(t).toLocaleString("he-IL", { ...opt, timeZone: TZ });
+
+async function loadPc() {
+  const my = ++pc.req, plan = chartPlan(pc.range, pc.step, Date.now());
+  try {
+    const lists = [];
+    for (const p of plan.pages) lists.push(await getRange(pc.step, p.start, p.end, p.limit));
+    if (my !== pc.req) return;
+    pc.bars = mergeBars(lists, plan.first);
+    if (!pc.bars.length) throw new Error("ריק");
+    $("pcError").hidden = true;
+    drawPc();
+  } catch (e) {
+    if (my !== pc.req) return;
+    $("pcError").hidden = false;
+    $("pcError").textContent = "לא הצלחתי להביא את נתוני הגרף. הדף ינסה שוב בעוד 30 שניות.";
+  }
+}
+function pcLive(price) {
+  if (!pc.bars || !pc.bars.length) return;
+  const last = pc.bars[pc.bars.length - 1];
+  if (Date.now() < last.t + CHART_STEPS[pc.step]) { last.c = price; last.h = Math.max(last.h, price); last.l = Math.min(last.l, price); }
+  drawPc();
+}
+function pcChoose(save) {
+  document.querySelectorAll("[data-range]").forEach(b => b.setAttribute("aria-pressed", b.dataset.range === pc.range));
+  document.querySelectorAll("[data-step]").forEach(b => b.setAttribute("aria-pressed", b.dataset.step === pc.step));
+  if (save) try { localStorage.setItem("btcChart", JSON.stringify({ range: pc.range, step: pc.step })); } catch (e) {}
+  pc.hover = -1; $("pcHover").textContent = ""; $("pcCount").textContent = "טוען…";
+  loadPc();
+}
+
+function drawPc() {
+  const bars = pc.bars, cv = $("pc");
+  if (!bars || !bars.length) return;
+  const st = rangeStats(bars), up = st.change >= 0;
+  $("pcChange").innerHTML = `<span class="${up ? "up" : "down"}">${up ? "+" : "-"}${usd(Math.abs(st.change))} (${up ? "+" : ""}${st.pct.toFixed(1)}%)</span>`;
+  $("pcHi").textContent = usd(st.hi); $("pcLo").textContent = usd(st.lo); $("pcCount").textContent = fmt(bars.length);
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  if (!W) return;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const n = bars.length, ms = CHART_STEPS[pc.step];
+  const padL = 8, padR = 74, padT = 12, padB = 24, pw = W - padL - padR, bottom = H - padB;
+  let lo = st.lo, hi = st.hi; const mg = (hi - lo) * 0.06 || 50; lo -= mg; hi += mg;
+  const cw = pw / n, X = i => padL + cw * (i + 0.5), Y = v => padT + (bottom - padT) * (hi - v) / (hi - lo);
+  pc.geo = { padL, cw, n };
+  const ink = css("--ink"), muted = css("--muted"), line = css("--line"), cUp = css("--long"), cDown = css("--short"), acc = css("--accent"), surf = css("--surface");
+  const numFont = `12px ${css("--font-num")}`;
+  const last = bars[n - 1], tagY = Y(last.c);
+  g.font = numFont; g.textBaseline = "middle"; g.textAlign = "left"; g.lineWidth = 1;
+  const gs = [25, 50, 100, 250, 500, 1000, 2000, 2500, 5000, 10000].find(s => (hi - lo) / s <= 6) || 20000;
+  for (let v = Math.ceil(lo / gs) * gs; v < hi; v += gs) {
+    g.strokeStyle = line; g.beginPath(); g.moveTo(padL, Y(v)); g.lineTo(W - padR, Y(v)); g.stroke();
+    if (Math.abs(tagY - Y(v)) > 15) { g.fillStyle = muted; g.fillText(fmt(v), W - padR + 8, Y(v)); }
+  }
+  const units = [1, 2, 3, 6, 12, 24, 48, 72, 168].map(h => h * HOUR), unit = units.find(u => n * ms / u <= pw / 90) || units[units.length - 1];
+  g.textAlign = "center"; g.textBaseline = "alphabetic"; g.fillStyle = muted;
+  let lastX = -1e9;
+  for (let i = 0; i < n; i++) {
+    const off = ilOffset(bars[i].t) * 60000, loc = bars[i].t + off;
+    const k = Math.floor((loc + ms - 1) / unit);
+    if (k === Math.floor((loc - 1) / unit)) continue;
+    const x = X(i); if (x < padL + 30 || x > W - padR - 30 || x - lastX < 80) continue;
+    const t = k * unit - off;
+    const d = ilParts(t);
+    g.fillText(unit >= 24 * HOUR ? `${d.day}.${d.month}` : pcWhen(t, { hour: "2-digit", minute: "2-digit" }), x, H - 6);
+    lastX = x;
+  }
+  if (cw >= 3) {
+    const bw = Math.max(1, Math.min(12, cw * 0.7));
+    bars.forEach((b, i) => { g.strokeStyle = g.fillStyle = b.c >= b.o ? cUp : cDown; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(X(i), Y(b.h)); g.lineTo(X(i), Y(b.l)); g.stroke();
+      const y0 = Y(Math.max(b.o, b.c)), y1 = Y(Math.min(b.o, b.c)); g.fillRect(X(i) - bw / 2, y0, bw, Math.max(1, y1 - y0)); });
+  } else {
+    g.strokeStyle = ink; g.lineWidth = 1.5; g.lineJoin = "round"; g.beginPath();
+    bars.forEach((b, i) => i ? g.lineTo(X(i), Y(b.c)) : g.moveTo(X(i), Y(b.c))); g.stroke();
+  }
+  if (pc.hover >= 0 && pc.hover < n) {
+    g.strokeStyle = muted; g.lineWidth = 1; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(X(pc.hover), padT); g.lineTo(X(pc.hover), bottom); g.stroke(); g.setLineDash([]);
+  }
+  g.strokeStyle = acc; g.lineWidth = 1; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(padL, tagY); g.lineTo(W - padR, tagY); g.stroke(); g.setLineDash([]);
+  g.font = numFont; g.textAlign = "left"; g.textBaseline = "middle";
+  g.fillStyle = acc; g.fillRect(W - padR + 2, tagY - 8.5, padR - 4, 17); g.fillStyle = surf; g.fillText(fmt(last.c), W - padR + 7, tagY + 0.5);
+}
+
+function pcPoint(e) {
+  if (!pc.geo || !pc.bars) return;
+  const r = $("pc").getBoundingClientRect(), i = Math.floor((e.clientX - r.left - pc.geo.padL) / pc.geo.cw);
+  if (i < 0 || i >= pc.geo.n) return pcLeave();
+  if (i === pc.hover) return;
+  pc.hover = i; const b = pc.bars[i];
+  $("pcHover").innerHTML = `${pcWhen(b.t, { weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })} · ` +
+    `פתיחה ${N(b.o)} · הכי גבוה ${N(b.h)} · הכי נמוך ${N(b.l)} · סגירה ${N(b.c)}`;
+  drawPc();
+}
+function pcLeave() { if (pc.hover < 0) return; pc.hover = -1; $("pcHover").textContent = ""; drawPc(); }
+
+function beep() {
+  if ($("sound").value === "off" || !audio) return;
+  try { const o = audio.createOscillator(), v = audio.createGain(); o.frequency.value = 880; v.gain.value = 0.15; o.connect(v); v.connect(audio.destination); o.start(); o.stop(audio.currentTime + 0.6); } catch (e) {}
+}
+function notify(title, body) {
+  beep();
+  if ($("sound").value !== "notify" || !("Notification" in window) || Notification.permission !== "granted") return;
+  try { new Notification(title, { body, tag: "btc-levels" }); } catch (e) {}
+}
+
+var cycDays = null, cycAlerted = {};
+const ilDate = t => new Date(t).toLocaleDateString("he-IL", { timeZone: TZ, day: "numeric", month: "long", year: "numeric" });
+async function loadCycle() {
+  try { cycDays = await getBars("1d", 1000); renderCycle(); }
+  catch (e) { if (!cycDays) $("cycText").textContent = "אין כרגע חיבור לנרות היומיים. מנסה שוב בעוד שעה."; }
+}
+function renderCycle() {
+  if (!cycDays) return;
+  const now = Date.now(), c = cycleClock(cycDays, now, calcA ? calcA.price : null);
+  $("cycHist").innerHTML = CYCLES.map(x => `<tr><td>${x.peak.slice(0, 4)} → ${x.next.slice(0, 4)}</td>`
+    + `<td class="num">${ilDate(Date.parse(x.peak))} · ${usd(x.peakP)}</td><td class="num">${ilDate(Date.parse(x.bottom))} · ${usd(x.bottomP)}</td>`
+    + `<td class="num">${daysBetween(Date.parse(x.peak), Date.parse(x.bottom))}</td><td class="num"><b>${daysBetween(Date.parse(x.bottom), Date.parse(x.next))}</b></td></tr>`).join("")
+    + (c && c.bottom ? `<tr><td>${isoDay(c.peak.t).slice(0, 4)} → ?</td><td class="num">${ilDate(c.peak.t)} · ${usd(c.peak.p)}</td>`
+      + `<td class="num">${ilDate(c.bottom.t)} · ${usd(c.bottom.p)} (עד עכשיו)</td><td class="num">${c.bottomDay}</td><td class="num">?</td></tr>` : "");
+  if (!c || !c.bottom) { $("cycText").textContent = "עוד אין תחתית אחרי השיא האחרון."; return; }
+  const pill = $("cycPill");
+  pill.className = "cyc-pill" + (c.newHigh ? " high" : c.state === "window" ? " window" : "");
+  pill.textContent = c.newHigh ? "מחיר שיא חדש" : c.state === "window" ? "בתוך חלון 20 הימים" : c.state === "past" ? "החלון עבר" : `יום ${fmt(c.sinceBottom)} מהתחתית`;
+  $("cycLeft").textContent = c.state === "count" ? fmt(c.left) : c.state === "window" ? fmt(CYCLE.to - c.sinceBottom) : "—";
+  $("cycUnit").textContent = c.state === "count" ? "ימים עד תחילת החלון" : c.state === "window" ? "ימים עד סוף החלון" : "";
+  const fresh = c.sinceBottom < 30;
+  const range = c.bottomState === "before" ? "החלון הזה עוד לא התחיל" : c.bottomState === "window" ? `אנחנו בתוכו עכשיו (יום ${c.sincePeak} מהשיא)` : "החלון הזה כבר עבר";
+  $("cycText").innerHTML = `השיא האחרון: ${N(c.peak.p)} ב-${ilDate(c.peak.t)}. לפי התאוריה התחתית מגיעה 363 עד 410 ימים אחרי השיא, כלומר בין ${ilDate(c.bottomFrom)} ל-${ilDate(c.bottomTo)}; ${range}. `
+    + `השפל הכי נמוך מאז השיא עד עכשיו: ${N(c.bottom.p)} ב-${ilDate(c.bottom.t)}, ${c.bottomDay} ימים אחרי השיא (ירידה של ${(c.fall * 100).toFixed(0)}%), `
+    + (c.bottomIn ? "בתוך הטווח של התאוריה. " : `<b>מחוץ לטווח של התאוריה</b> (${c.bottomDay < CYCLE.downFrom ? `${CYCLE.downFrom - c.bottomDay} ימים לפני תחילתו` : `${c.bottomDay - CYCLE.downTo} ימים אחרי סופו`}). `)
+    + `אם זאת התחתית, חלון 20 הימים לשיא חדש הוא <b>${ilDate(c.from)} עד ${ilDate(c.to)}</b> (ימים 1050 עד 1070), והאמצע לפי התאוריה, יום 1064, ב-${ilDate(c.mid)}. `
+    + (fresh ? `<span class="err">השפל הזה טרי (לפני ${c.sinceBottom} ימים). אם המחיר יירד מתחתיו, הספירה מתחילה מחדש מהשפל החדש.</span>` : "");
+  const span = CYCLE.to;
+  $("cycWin").style.left = (CYCLE.from / span * 100) + "%"; $("cycWin").style.width = ((CYCLE.to - CYCLE.from) / span * 100) + "%";
+  $("cycNow").style.left = Math.min(100, Math.max(0, c.sinceBottom / span * 100)) + "%";
+  $("cycFromTxt").textContent = "תחתית: " + isoDay(c.bottom.t); $("cycToTxt").textContent = "יום 1070: " + isoDay(c.to);
+  const key = c.newHigh ? "high" : c.state === "window" ? "window" : null;
+  if (key && !cycAlerted[key]) {
+    cycAlerted[key] = true;
+    notify("תאוריית המחזור", key === "high" ? `המחיר מעל השיא הקודם (${usd(c.peak.p)}).` : `לפי התאוריה: התחיל חלון 20 הימים לשיא חדש (עד ${ilDate(c.to)}).`);
+  }
+}
+loadCycle(); setInterval(loadCycle, 3600000);
+
+let wsAt = 0;
+const streaming = () => Date.now() - wsAt < 6000;
+function stamp() {
+  $("error").hidden = true;
+  $("status").className = "chip live";
+  $("updated").textContent = "חי · " + new Date().toLocaleTimeString("he-IL", { timeZone: TZ });
+}
+async function tick() {
+  try {
+    const bars = await getBars("30m", 400);
+    const cur = state && state[state.length - 1], last = bars[bars.length - 1];
+    if (cur && streaming() && cur.t === last.t) bars[bars.length - 1] = cur;
+    state = bars;
+    stamp();
+    $("source").textContent = `מקור המחירים: ${SOURCES[srcIdx].name}, נרות של 30 דקות. ` +
+      (streaming() ? "המחיר מתעדכן ברצף, כל שנייה או שתיים." : "המחיר מתעדכן כל 10 שניות.");
+    render();
+  } catch (e) {
+    if (streaming()) return;
+    $("status").className = "chip old";
+    $("updated").textContent = "אין חיבור";
+    $("error").hidden = false;
+    $("error").textContent = "אין חיבור לנתוני המחיר. הדף ינסה שוב בעוד 10 שניות. (" + (e && e.message || e) + ")";
+  }
+}
+async function tickDaily() { try { daily = await getBars("1d", 32); render(); } catch (e) {} }
+function stream() {
+  let ws;
+  try { ws = new WebSocket("wss://stream.binance.com:9443/ws/btcusdt@kline_30m"); } catch (e) { return; }
+  ws.onmessage = ev => {
+    try {
+      const k = JSON.parse(ev.data).k;
+      if (!k || !state || SOURCES[srcIdx].name === "Bybit") return;
+      const b = { t: +k.t, o: +k.o, h: +k.h, l: +k.l, c: +k.c, v: +k.v, tb: +k.V }, last = state[state.length - 1];
+      if (b.t === last.t) state[state.length - 1] = b;
+      else if (b.t > last.t) { state.push(b); state.shift(); }
+      else return;
+      wsAt = Date.now(); stamp(); render();
+    } catch (e) {}
+  };
+  ws.onclose = () => setTimeout(stream, 5000);
+  ws.onerror = () => { try { ws.close(); } catch (e) {} };
+}
+
+function preset(side, lev, base) { $("side").value = side; $("lev").value = lev; $("base").value = base; $("mults").value = "1,1,2,4"; entryTouched = false; save(); render(); }
+function save() { try { localStorage.setItem("btcLevels", JSON.stringify(Object.fromEntries(["amt", "hours", "near", "flowDays", "side", "lev", "base", "mults", "frac"].map(k => [k, $(k).value])))); } catch (e) {} }
+function showOutputs() {
+  const c = cfg();
+  const n = x => `<span class="num">${x}</span>`;
+  $("amtOut").innerHTML = n(usd(c.amt)); $("hoursOut").innerHTML = `${n(c.hours)} שעות`;
+  $("nearOut").innerHTML = c.near ? n(usd(c.near)) : "בלי"; $("flowDaysOut").innerHTML = c.flowDays === 1 ? "יום אחד" : `${n(c.flowDays)} ימים`;
+}
+function resetRule() { $("amt").value = 800; $("hours").value = 24; save(); render(); }
+function openDrawer(open) {
+  $("drawer").hidden = $("scrim").hidden = !open;
+  $("settingsBtn").setAttribute("aria-expanded", String(open));
+  if (open) $("drawerClose").focus(); else $("settingsBtn").focus();
+}
+try { const s = JSON.parse(localStorage.getItem("btcLevels") || "{}"); for (const k in s) if ($(k)) $(k).value = s[k]; } catch (e) {}
+
+$("preShort").onclick = () => preset("short", 17, 10000);
+$("preLong").onclick = () => preset("long", 12, 1000);
+$("entry").addEventListener("input", () => { entryTouched = true; renderLadder(); });
+document.querySelectorAll("[data-entry]").forEach(b => b.addEventListener("click", () => setEntry(b.dataset.entry)));
+document.querySelectorAll("[data-lev]").forEach(b => b.addEventListener("click", () => { $("lev").value = b.dataset.lev; save(); renderLadder(); }));
+POS_FIELDS.forEach(id => $(id).addEventListener("input", () => { savePos(); renderPos(); if (id === "posSym") tickMexc(); }));
+const pickPos = i => { posSel = i; fillPos(); renderPos(); };
+$("posCards").addEventListener("click", e => { const c = e.target.closest(".mx[data-i]"); if (c) pickPos(+c.dataset.i); });
+$("posCards").addEventListener("keydown", e => { const c = e.target.closest(".mx[data-i]"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); pickPos(+c.dataset.i); } });
+$("posAdd").addEventListener("click", () => {
+  if (positions.length >= 6) return;
+  positions.push({ ...POS_BLANK }); pickPos(positions.length - 1); savePos(); $("posEdit").open = true; $("posSym").focus();
+});
+$("posClear").addEventListener("click", () => {
+  if (!confirm(`למחוק מהדף את הפוזיציה ${coinOf(positions[posSel])}USDT? (בבורסה לא משתנה כלום)`)) return;
+  if (positions.length > 1) { positions.splice(posSel, 1); posSel = Math.max(0, posSel - 1); fillPos(); }
+  else ["posLev", "posSize", "posMargin", "posAvg", "posLiq", "posFair", "posUpnl", "posMr"].forEach(id => $(id).value = "");
+  savePos(); renderPos();
+});
+renderPos(); tickMexc(); setInterval(tickMexc, 3000);
+document.querySelectorAll("[data-base]").forEach(b => b.addEventListener("click", () => { $("base").value = b.dataset.base; save(); renderLadder(); }));
+$("side").addEventListener("change", () => { entryTouched = false; save(); render(); });
+["lev", "base", "mults", "frac"].forEach(id => $(id).addEventListener("input", () => { save(); renderLadder(); }));
+["amt", "hours", "near"].forEach(id => $(id).addEventListener("input", () => { save(); render(); }));
+$("flowDays").addEventListener("input", () => { save(); showOutputs(); renderFlows(); });
+$("resetRule").addEventListener("click", resetRule);
+$("settingsBtn").addEventListener("click", () => openDrawer($("drawer").hidden));
+$("drawerClose").addEventListener("click", () => openDrawer(false));
+$("scrim").addEventListener("click", () => openDrawer(false));
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("drawer").hidden) openDrawer(false); });
+showOutputs();
+$("sound").addEventListener("change", () => {
+  const v = $("sound").value;
+  if (v !== "off" && !audio) { try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+  if (v === "notify" && "Notification" in window && Notification.permission === "default") { try { Notification.requestPermission(); } catch (e) {} }
+  if (v !== "off") beep();
+});
+document.querySelectorAll("[data-range]").forEach(b => b.addEventListener("click", () => { pc.range = b.dataset.range; pcChoose(true); }));
+document.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => { pc.step = b.dataset.step; pcChoose(true); }));
+$("pc").addEventListener("pointermove", pcPoint);
+$("pc").addEventListener("pointerleave", pcLeave);
+window.addEventListener("resize", () => { render(); drawPc(); });
+function showTheme() { const dark = document.documentElement.dataset.theme !== "light"; $("themeBtn").textContent = dark ? "☀ תצוגה בהירה" : "☾ תצוגה כהה"; }
+$("themeBtn").addEventListener("click", () => {
+  const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("btcTheme", next); } catch (e) {}
+  showTheme(); render(); renderFlows(); renderFG(); drawPc();
+});
+showTheme();
+
+tick(); tickDaily(); tickLevi(); setInterval(tickLevi, 600000); stream(); tickFlows(); tickFG(); pcChoose(false);
+setInterval(tick, 10000); setInterval(tickDaily, 600000); setInterval(tickFlows, 1800000); setInterval(tickFG, 3600000); setInterval(loadPc, 30000);
+</script>
+</body>
+</html>
