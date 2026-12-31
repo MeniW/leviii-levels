@@ -1117,7 +1117,7 @@ function renderHeadline(a, LV) {
 function renderMap(a) {
   const pts = [a.ll, a.hh, a.sLevel, a.lLevel, a.price];
   let lo = Math.min(...pts), hi = Math.max(...pts); const pad = (hi - lo) * 0.06 || 50; lo -= pad; hi += pad;
-  const X = v => ((v - lo) / (hi - lo) * 100), clamp = x => Math.min(93, Math.max(7, x));
+  const X = v => ((v - lo) / (hi - lo) * 100), edge = Math.max(7, 66 / ($("map").clientWidth || 900) * 100), clamp = x => Math.min(100 - edge, Math.max(edge, x));
   const at = (cls, v, inner, x = X(v)) => `<div class="mk ${cls}" style="left:${clamp(x).toFixed(2)}%">${inner}</div>`;
   const sx = X(a.sLevel), lx = X(a.lLevel), close = Math.abs(sx - lx) < 22;
   const zoneA = Math.min(sx, lx), zoneB = Math.max(sx, lx);
