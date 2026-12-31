@@ -104,6 +104,9 @@ section{padding:46px 0 0;scroll-margin-top:70px}
 .hero-main{display:flex;flex-direction:column;justify-content:center;min-width:0}
 .headline{font-family:var(--font-body);font-weight:800;font-size:clamp(2.1rem,4.6vw,3.4rem);line-height:1.05;letter-spacing:-.01em}
 .headline .s{color:var(--short)} .headline .l{color:var(--long)}
+.both{margin-top:14px;max-width:60ch;background:var(--short-soft);color:var(--ink);border-inline-start:4px solid var(--short);border-radius:8px;padding:10px 14px}
+.both h3{margin:0 0 4px;font-size:1.1rem}
+.both p{margin:4px 0 0}
 .hero-sub{font-size:1.2rem;margin-top:12px;max-width:40ch;text-wrap:pretty}
 .hero .num,.stats .num{font-family:var(--font-body);font-weight:700;font-feature-settings:"tnum"}
 .stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
@@ -259,7 +262,25 @@ canvas{width:100%;height:400px;display:block}
 .up{color:var(--long)} .down{color:var(--short)}
 #pc{cursor:crosshair}
 #pcHover{min-height:1.5em}
-#pchart{margin-top:16px;scroll-margin-top:84px}
+.rbgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+@media (max-width:860px){.rbgrid{grid-template-columns:1fr}}
+.rbwide{margin-top:16px}
+.rb.long{border-top:4px solid var(--long)} .rb.short{border-top:4px solid var(--short)}
+.rb .head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rb dl{display:grid;grid-template-columns:auto auto 1fr;gap:4px 14px;margin:0;font-size:.95rem;align-items:baseline}
+.rb dt{color:var(--muted)} .rb dd{margin:0} .rb dd.num{text-align:right} .rb dd.d{color:var(--muted);font-size:.86rem;text-align:left}
+.rb dl .sep{grid-column:1/-1;border-top:1px solid var(--line);margin-top:4px;padding-top:6px;color:var(--ink);font-weight:600}
+.rbin{display:flex;flex-direction:column;font-size:.86rem;color:var(--muted);gap:3px}
+.rbin input{max-width:240px}
+@media (max-width:520px){.rb dl{grid-template-columns:1fr auto}.rb dt{grid-row:span 2}.rb dd.num,.rb dd.d{grid-column:2;text-align:left}.rbin{width:100%}.rbin input{max-width:none;width:100%}}
+#rbGap{height:220px}
+#rbLadder td,#rbPast td{white-space:nowrap}
+#rbLadder tr.done td{background:var(--tint)}
+#pchart,#profit{margin-top:16px;scroll-margin-top:84px}
+#ph{cursor:crosshair}
+#phHover{min-height:1.5em}
+#phYears td{white-space:nowrap}
+@media (max-width:520px){#phYears th,#phYears td{padding-inline:4px;font-size:.84rem}#phYears th{line-height:1.25}}
 
 .tools{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
 @media (max-width:900px){.tools{grid-template-columns:1fr}}
@@ -358,7 +379,7 @@ footer .disc{color:var(--ink);font-weight:700}
   <a class="brand" href="#now"><span class="logo" aria-hidden="true">₿</span>רמות כניסה</a>
   <span class="ticker"><span class="price num" id="price">…</span><span class="chg num" id="chg"></span></span>
   <span class="chip" id="status"><i class="dot"></i><span id="updated">טוען נתונים…</span></span>
-  <nav aria-label="חלקי הדף"><a href="#now">עכשיו</a><a href="#context">ההקשר</a><a href="#chartSec">הגרף</a><a href="#pchart">גרף המחיר</a><a href="#tools">כלים</a></nav>
+  <nav aria-label="חלקי הדף"><a href="#robot">הרובוט</a><a href="#now">עכשיו</a><a href="#context">ההקשר</a><a href="#chartSec">הגרף</a><a href="#profit">גרף רווח</a><a href="#pchart">גרף המחיר</a><a href="#tools">כלים</a></nav>
   <button type="button" class="theme" id="settingsBtn" aria-controls="drawer" aria-expanded="false">⚙ הגדרות</button>
   <button type="button" class="theme" id="themeBtn">…</button>
 </div></header>
@@ -400,12 +421,63 @@ footer .disc{color:var(--ink);font-weight:700}
 <main class="wrap">
 
 
+<section id="robot">
+  <div class="sec-head"><span class="sec-num">3.5</span><h2>הרובוט: לונג 27 / שורט 842</h2>
+    <p>מה הרובוט עושה לפי הכללים של גרסה 3.5, מחושב מנתוני השוק בלבד. אין כאן גישה לחשבון, אז זו לא הפוזיציה האמיתית בבורסה. השערה, לא המלצה.</p></div>
+  <div class="panel">
+    <div class="pcstats">
+      <div class="pcfact"><span class="muted small">BTC</span><b class="num" id="rbPrice">…</b></div>
+      <div class="pcfact"><span class="muted small">מצב</span><b id="rbState">…</b></div>
+      <div class="pcfact"><span class="muted small">מצב מסחר</span><b id="rbMode">…</b></div>
+      <div class="pcfact"><span class="muted small">עודכן</span><b class="num" id="rbAt">…</b></div>
+    </div>
+    <div class="pcbar">
+      <div><span class="seglabel" id="rbModeLabel">מצב להצגה</span><span class="seg" role="group" aria-labelledby="rbModeLabel">
+        <button type="button" data-rbmode="combo">COMBO</button><button type="button" data-rbmode="auto">AUTO</button><button type="button" data-rbmode="long">LONG</button><button type="button" data-rbmode="short">SHORT</button>
+      </span></div>
+      <label class="rbin" for="rbBase">מרג'ין בסיס ($)<input id="rbBase" type="number" min="1" step="1" value="10"></label>
+      <label class="rbin" for="rbFrom">הרובוט עלה ב (שעון ישראל)<input id="rbFrom" type="datetime-local"></label>
+    </div>
+    <p id="rbNote" class="small"></p>
+  </div>
+  <div class="rbgrid">
+    <div class="panel rb short" id="rbShort"></div>
+    <div class="panel rb long" id="rbLong"></div>
+    <div class="panel rb" id="rbSignals"></div>
+    <div class="panel rb" id="rbSwitch"></div>
+  </div>
+  <div class="panel rbwide">
+    <div class="pcbar"><h3>גרף 30 דקות עם הרמות</h3><span class="seg" role="group" aria-label="אילו רמות להציג">
+      <button type="button" data-rbview="now">עכשיו</button><button type="button" data-rbview="long">לונג אם יתמלא</button><button type="button" data-rbview="short">שורט אם יתמלא</button></span></div>
+    <canvas id="rbChart" width="1000" height="420" aria-label="גרף ביטקוין של 48 השעות האחרונות עם הרמות של הרובוט"></canvas>
+  </div>
+  <div class="panel rbwide">
+    <h3>כל הכניסות, לפי הבסיס שלמעלה</h3>
+    <div class="tablebox"><table id="rbLadder"><thead><tr><th>צד</th><th>כניסה</th><th>מחיר</th><th>מרחק מהמחיר</th><th>גודל</th><th>מרג'ין</th><th>ממוצע אחרי</th><th>יעד</th><th>סטופ</th></tr></thead><tbody id="rbRows"></tbody></table></div>
+    <p class="small muted" id="rbLadderNote"></p>
+  </div>
+  <div class="panel rbwide">
+    <h3>הפער היומי של המתג</h3>
+    <canvas id="rbGap" width="1000" height="240" aria-label="גרף הפער היומי בין ממוצע 7 ימים לממוצע 30 ימים"></canvas>
+    <p class="small muted">הפער הוא ממוצע 7 ימים חלקי ממוצע 30 ימים, פחות 1, באחוזים. מתחת לאפס: המחיר של השבוע נמוך מהחודש.</p>
+  </div>
+  <div class="panel rbwide">
+    <h3>ארבעת המצבים בעבר, לפי חישוב</h3>
+    <div class="tablebox"><table id="rbPast"><thead><tr><th>מצב</th><th>סה"כ</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th><th>2026</th><th>עסקאות</th><th>ברווח</th><th>הירידה הגדולה</th></tr></thead><tbody id="rbPastRows"></tbody></table></div>
+    <p class="note">מ-1 בינואר 2022 עד 31 בדצמבר 2026, מרג'ין בסיס 1,000$, לפני עמלות ודמי מימון. השערה, לא חשבון אמיתי. במצב AUTO המתג התהפך רק פעמיים בחמש שנים, אז התוצאה שלו נשענת על שתי החלטות, ולא ידוע אם הספים נבחרו אחרי שראו את השנים האלה. לא המלצה.</p>
+  </div>
+  <details class="panel rbwide"><summary>PARAMS: כל הפרמטרים</summary>
+    <div class="tablebox"><table><tbody id="rbParams"></tbody></table></div>
+  </details>
+</section>
+
 <section id="now">
   <div class="hero">
     <div class="hero-main">
       <p class="kicker"><span class="flag" id="flag">…</span><span id="kicker"></span></p>
       <h1 class="headline" id="verdict">…</h1>
       <p class="hero-sub" id="heroSub"></p>
+      <div class="both" id="bothBox" hidden></div>
       <div class="stats" id="dek"></div>
     </div>
     <div class="hero-side" id="heroSide">
@@ -424,14 +496,14 @@ footer .disc{color:var(--ink);font-weight:700}
 
   <div class="sides">
     <div class="panel rule short" id="sCard">
-      <div class="head"><h3>שורט לוי 84 המשופר</h3><span class="pill wait" id="sPill">…</span></div>
+      <div class="head"><h3>שורט 842</h3><span class="pill wait" id="sPill">…</span></div>
       <div><span class="muted small" id="sLabel">טוען נרות של 125 ימים…</span><br><span class="level num" id="sLevel">…</span></div>
       <div class="meter" id="sMeterBox"><div class="track"><div class="fill" id="sMeter"></div></div><span class="small muted" id="sMeterText"></span></div>
       <p id="sText"></p>
       <p class="small muted" id="sLast"></p>
-      <p class="small">כמה מרג'ין לפי הקובץ, בבסיס של 1,000$: כניסה ראשונה 1,000$ ← הוספה 1: ‏2,000$ ← הוספה 2: ‏4,000$ ← הוספה 3: ‏8,000$ בפנים (אין כניסה חמישית).
-        הפסד מקסימלי לעסקה: בערך 7,500$. הקובץ אומר לשמור בחשבון 10,000$, ואחרי סטופ להשלים חזרה ל-10,000$.</p>
-      <p class="tagline">השיטה מהקובץ "levi84 - backtest (Python)". הדף מחשב בדיוק את העסקאות של הקובץ (נבדק: 87 מתוך 87 עסקאות זהות, 2024 עד היום). על נרות Binance: 2024 ‎+21,742$, ‏2025 ‎+34,884$, ‏2026 ‎+23,695$ בבסיס של 1,000$. השערה: לא אומת מול חשבון אמיתי, ולא המלצה.</p>
+      <p class="small">כמה מרג'ין, בבסיס של 1,000$: כניסה ראשונה 1,000$ ← הוספה 1: ‏2,000$ ← הוספה 2: ‏4,000$ ← הוספה 3: ‏8,000$ בפנים (אין כניסה חמישית).
+        הפסד בסטופ של עסקה מלאה: בערך 7,500$. בחישוב על 2022-2026 הירידה הגדולה מהשיא הייתה 32,025$. בבסיס אחר, הכול באותו יחס.</p>
+      <p class="tagline">צד השורט של הרובוט, גרסה 3.5, כשהוא לבד: מחושב מאז שהרובוט עלה (השעה נקבעת במסך הרובוט למעלה). ברובוט המשולב יש עסקה אחת בכל רגע, ולכן כשהוא בלונג הפקודה הזו מתבטלת. השערה: לא אומת מול חשבון אמיתי, ולא המלצה.</p>
     </div>
     <div class="panel rule long" id="lCard">
       <div class="head"><h3>לונג 3 שנים עד לשיא</h3><span class="pill wait" id="lPill">…</span></div>
@@ -537,11 +609,11 @@ footer .disc{color:var(--ink);font-weight:700}
 
 <section id="chartSec">
   <div class="sec-head"><span class="sec-num">03</span><h2>הגרף</h2>
-    <p>המחיר ב-48 השעות האחרונות, והמחירים ששתי השיטות מסתכלות עליהם עכשיו: "שורט לוי 84 המשופר" ו"לונג 3 שנים עד לשיא".</p></div>
+    <p>המחיר ב-48 השעות האחרונות, והמחירים ששתי השיטות מסתכלות עליהם עכשיו: "שורט 842" ו"לונג 3 שנים עד לשיא".</p></div>
   <div class="panel">
     <canvas id="chart" width="1000" height="400" aria-label="גרף נרות עם המחירים של שתי השיטות, והכניסות והיציאות שלהן"></canvas>
     <div class="legend">
-      <span class="lg"><i class="sw" style="--c:var(--short)"></i>שורט לוי 84 המשופר</span>
+      <span class="lg"><i class="sw" style="--c:var(--short)"></i>שורט 842</span>
       <span class="lg"><i class="sw" style="--c:var(--long)"></i>לונג 3 שנים</span>
       <span class="lg"><i class="sw dash" style="--c:var(--accent)"></i>המחיר עכשיו</span>
       <span class="lg"><b class="tri">▲</b>השיטה קנתה</span>
@@ -552,6 +624,33 @@ footer .disc{color:var(--ink);font-weight:700}
       <h4>מה שתי השיטות עשו לאחרונה, לפי החישוב</h4>
       <div class="sigs" id="signals"></div>
     </div>
+  </div>
+
+  
+  <div class="panel" id="profit">
+    <h3>גרף הרווח: מינואר 2023 ועד היום</h3>
+    <p class="muted small">כמה כל שיטה הייתה מרוויחה או מפסידה לפי חישוב על נרות Binance, כשהכניסה הראשונה בכל עסקה היא מרג'ין של 1,000$ במינוף 17. ההוספות לפי הקובץ של כל שיטה, והרווח לא נכנס לעסקה הבאה.</p>
+    <div class="pcbar">
+      <div><span class="seglabel" id="phLabel">שיטה</span><span class="seg" role="group" aria-labelledby="phLabel">
+        <button type="button" data-method="long">לונג 3 שנים</button><button type="button" data-method="short">שורט לוי 84</button><button type="button" data-method="both">שתיהן יחד</button>
+      </span></div>
+    </div>
+    <div class="pcstats">
+      <div class="pcfact"><span class="muted small">סיכום רווח</span><b class="num" id="phTotal">…</b></div>
+      <div class="pcfact"><span class="muted small">עסקאות</span><b class="num" id="phCount">…</b></div>
+      <div class="pcfact"><span class="muted small">ברווח</span><b class="num" id="phWon">…</b></div>
+      <div class="pcfact"><span class="muted small">הירידה הגדולה מהשיא</span><b class="num" id="phDrop">…</b></div>
+      <div class="pcfact"><span class="muted small">העסקה הגרועה</span><b class="num" id="phWorst">…</b></div>
+    </div>
+    <canvas id="ph" width="1000" height="380" aria-label="גרף הרווח המצטבר של השיטה שנבחרה מינואר 2023"></canvas>
+    <p class="small" id="phHover"></p>
+    <div class="tablebox"><table id="phYears">
+      <thead><tr><th>שנה</th><th>רווח או הפסד</th><th>עסקאות</th><th>ברווח</th><th>מרג'ין מקסימלי שהיה צריך בחשבון</th></tr></thead>
+      <tbody id="phRows"></tbody>
+    </table></div>
+    <p class="small muted">"מרג'ין מקסימלי שהיה צריך בחשבון": הסכום שהיה צריך להיות בחשבון בתחילת השנה כדי לעבור את כולה לפי השיטה, בלי להוסיף כסף באמצע. הוא מכסה את המרג'ין של כל הכניסות הפתוחות ביחד עם ההפסדים שהיו עד אותו רגע באותה שנה. בערך, לפני עמלות, ובחשבון שבו כל הכסף מגן על העסקה (Cross).</p>
+    <p class="small muted" id="phOpen"></p>
+    <p class="note">השערה, לא תוצאה של חשבון אמיתי: זה חישוב על העבר, לפני עמלות ודמי מימון (תשלום לבורסה כל 8 שעות על עסקה פתוחה), שיכולים להוריד עשרות אלפי דולרים מהסכום. ייתכן שהכללים נבנו אחרי שראו את השנים האלה, ואז העבר נראה טוב יותר ממה שיהיה. התוצאה גם תלויה ביום שבו מתחילים: 2022 לא נמצאת בגרף, ובה הלונג הפסיד בחישוב בערך 95,750$ והשורט יצא בערך על אפס. בעסקה מלאה נמצאים בפנים 16,000$ (לונג) או 8,000$ (שורט). לא המלצה.</p>
   </div>
 
   
@@ -689,6 +788,7 @@ footer .disc{color:var(--ink);font-weight:700}
 
 
 <script src="logic.js"></script>
+<script src="history.js"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -756,9 +856,8 @@ function saveSkips() {
   noServer("", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ skip: leviSkip, skipShort: leviSkipShort, shortFrom: leviShortFrom }) }).catch(() => {});
 }
 function setSkip(list) { leviSkip = list; saveSkips(); }
-function setSkipShort(list) { leviSkipShort = list; saveSkips(); }
 const curCandle = () => Math.floor(Date.now() / 1800000) * 1800000;
-function setShortFrom(t) { leviShortFrom = t; leviSkipShort = []; saveSkips(); }
+function setRobotFrom(t) { rb.from = t; rbSave(); $("rbFrom").value = rbLocal(t); render(); }
 async function tickLevi() {
   await loadSkip();
   try {
@@ -771,10 +870,10 @@ function leviNow(price) {
   if (!leviHist || !state) return null;
   const bars = mergeBars([leviHist, state], 0).slice(0, -1);
   if (bars.length < 500) return null;
-  const key = bars[bars.length - 1].t + ":" + bars.length + ":" + leviSkip.join(",") + "|" + leviSkipShort.join(",") + "|" + leviShortFrom;
-  if (leviCache.key !== key) leviCache = { key, r: levi(bars, bars[400].t, leviSkip), r84: levi84(bars, Math.max(bars[400].t, leviShortFrom), leviSkipShort) };
+  const key = bars[bars.length - 1].t + ":" + bars.length + ":" + leviSkip.join(",") + "|" + rb.from;
+  if (leviCache.key !== key) leviCache = { key, r: levi(bars, bars[400].t, leviSkip), r84: robot(bars, Math.max(bars[Math.min(600, bars.length - 1)].t, rb.from), { allow: "short" }) };
   const near = cfg().near;
-  return { r: leviCache.r, v: leviView(leviCache.r, price, near), r84: leviCache.r84, v84: levi84View(leviCache.r84, price, near) };
+  return { r: leviCache.r, v: leviView(leviCache.r, price, near), r84: leviCache.r84, v84: robotShortView(leviCache.r84, price, near, rb.base) };
 }
 function shortNext(LV, price) {
   if (!LV) return { state: "wait", level: price, dist: 0, done: 0, next: null };
@@ -847,7 +946,7 @@ function whenFull(t) {
   return Date.now() - t < 6 * 864e5 ? dayTime(t)
     : "-" + new Date(t).toLocaleString("he-IL", { timeZone: TZ, day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
 }
-function renderL84(LV, price) {
+function renderShort(LV, price) {
   const pill = $("sPill"), card = $("sCard"), set = (cls, txt) => { pill.className = "pill " + cls; pill.textContent = txt; };
   $("sMeterBox").hidden = true;
   if (!LV) { set("wait", "טוען…"); $("sLabel").textContent = "טוען נרות של 125 ימים…"; $("sLevel").textContent = "…"; $("sText").textContent = ""; $("sLast").textContent = ""; return; }
@@ -861,24 +960,21 @@ function renderL84(LV, price) {
     $("sLevel").textContent = usd(v.tp, 0);
     if (high > v.tp) meter(Math.max(0, Math.min(1, (high - price) / (high - v.tp))), `בין ${N(high, 0, "")} (${v.stop && high === v.stop ? "הסטופ" : "ההוספה הבאה"}) ל-${N(v.tp, 0, "")} (היעד)`);
     const tpPct = v.days >= 40 ? "1.3%" : v.days >= 20 ? "3.3%" : "4.6%";
-    const dcaHow = v.n === 1 ? "הממוצע ועוד 2,500$" : v.n === 2 ? "הממוצע ועוד 3,500$" : "5.2% מעל הממוצע";
+    const dcaHow = `${ROBOT.short.dca[v.n - 1]}% מעל הממוצע`;
     text = `לפי השיטה יש עסקת שורט פתוחה מ${whenFull(v.since)} (${v.days.toFixed(1)} ימים): ${v.n === 1 ? "כניסה אחת" : v.n + " כניסות"}, מחיר ממוצע ${N(v.avg, 0, ".")} `
       + `יעד הרווח ${N(v.tp, 0, "")}, ${tpPct} מתחת לממוצע${v.days < 20 ? " (3.3% מהיום ה-20)" : v.days < 40 ? " (1.3% מהיום ה-40)" : ""}. `
       + (v.dca ? `ההוספה הבאה ב-${N(v.dca, 0, "")} (${dcaHow}), מרג'ין ${N(v.dcaMargin, 0, "")}. ` : "אין עוד הוספות. ")
-      + (v.stop ? (v.locked ? `הסטופ ירד ל-${N(v.stop, 0, "")}, 1.3% מתחת לממוצע (אחרי יום 40). ` : `סטופ ב-${N(v.stop, 0, "")}, 5.5% מעל הממוצע. `) : "עם 3 כניסות אין סטופ עד יום 40. ")
-      + `בבסיס של 1,000$: מרג'ין ${N(v.margin, 0, "")} בפנים, ועכשיו ${v.pnl >= 0 ? "רווח" : "הפסד"} של ${N(Math.abs(v.pnl), 0, "")} (${v.roi >= 0 ? "+" : "−"}${Math.abs(v.roi).toFixed(0)}%).`
-      + ` <button type="button" class="linkbtn" onclick="setShortFrom(${curCandle()})">אין לי שורט פתוח: להתחיל מעכשיו</button>`;
+      + (v.stop ? `סטופ ב-${N(v.stop, 0, "")}, 5.5% מעל הממוצע. ` : "עם 3 כניסות אין סטופ. ")
+      + `בבסיס של ${N(rb.base, 0, "")}: מרג'ין ${N(v.margin, 0, "")} בפנים, ועכשיו ${v.pnl >= 0 ? "רווח" : "הפסד"} של ${N(Math.abs(v.pnl), 2, "")} (${v.roi >= 0 ? "+" : "−"}${Math.abs(v.roi).toFixed(0)}%).`
+      + ` <button type="button" class="linkbtn" onclick="setRobotFrom(${curCandle()})">הרובוט לא בעסקה הזו: להתחיל מעכשיו</button>`;
   } else if (v.state === "near" || v.state === "armed") {
     set(v.state === "near" ? "near" : "armed", v.state === "near" ? "קרוב" : "פקודה ממתינה");
-    $("sLabel").textContent = "פקודת מכירה לפי השיטה (השיא של 24 שעות פחות 800$)";
+    $("sLabel").textContent = "פקודת מכירה לפי השיטה (השיא של 24 שעות פחות 0.8%)";
     $("sLevel").textContent = usd(v.level, 0);
-    const e = v.level;
-    text = `<b>לפי השיטה, הפעולה: פקודת מכירה (Limit Sell, שורט) ב-${N(e, 0, "")}, מרג'ין 1,000$ במינוף 17 (פוזיציה של 17,000$).</b> `
-      + `אם היא מתמלאת, לפי השיטה: יעד הרווח ב-${N(e * (1 - L84.tp / 100), 0, "")}, הוספה ראשונה ב-${N(e + L84.dca[0], 0, "")} (מרג'ין 1,000$), סטופ ב-${N(e * (1 + L84.sl / 100), 0, "")}. `
-      + `ההחלטה שלכם; זה לא ייעוץ.<br>`
-      + `ב${whenFull(r.armedAt)} המחיר ירד 1,300$ מתחת לשיא של 24 השעות (${N(r.confH, 0, "")}), ומאז לפי השיטה יש פקודת מכירה (שורט) ב-${N(v.level, 0, "")}: עוד ${N(v.dist)} עלייה עד אליה. `
-      + `היא מתבטלת רק אם המחיר עולה מעל השיא ועוד 10$. כניסה ראשונה: מרג'ין 1,000$ במינוף 17.`
-      + ` <button type="button" class="linkbtn" onclick="setShortFrom(${curCandle()})">אין לי פקודה כזו: להתחיל מעכשיו</button>`;
+    const x = robotLadder("short", [v.level], 0);
+    text = `<b>לפי השיטה, הפעולה: פקודת מכירה (Limit Sell, שורט) ב-${N(v.level, 0, "")}, מרג'ין ${N(rb.base, 0, "")} במינוף 17 (פוזיציה של ${N(rb.base * LEVI_LEV, 0, "")}).</b> `
+      + `עוד ${N(v.dist)} עלייה עד אליה. אם היא מתמלאת, לפי השיטה: יעד הרווח ב-${N(x[0].tp, 0, "")}, הוספה ראשונה ב-${N(x[1].price, 0, "")}, סטופ ב-${N(x[0].stop, 0, "")}. `
+      + `הפקודה מתבטלת אם המחיר עולה ל-${N(v.cancel, 0, "")}, השיא ועוד 10$. ההחלטה שלכם; זה לא ייעוץ.`;
   } else if (v.state === "cool") {
     set("wait", "המתנה");
     $("sLabel").textContent = "העסקה האחרונה נסגרה בהפסד. המתנה עד";
@@ -886,46 +982,20 @@ function renderL84(LV, price) {
     text = `לפי השיטה, אחרי הפסד מחכים 8 שעות לפני כניסה חדשה, עד ${whenFull(v.until)}.`;
   } else if (v.state === "fall") {
     set("armed", "דרוך");
-    $("sLabel").textContent = "אישור: השיא של 24 שעות פחות 1,300$";
+    $("sLabel").textContent = "אישור: השיא של 24 שעות פחות 1.6%";
     $("sLevel").textContent = usd(v.level, 0);
-    meter(v.done, `ירידה מהשיא: ${N(Math.max(0, v.high - price))} מתוך ${N(1300)}`);
-    text = `השיא של 24 השעות הוא ${N(v.high, 0, ".")} אם המחיר ירד ל-${N(v.level, 0, "")} (עוד ${N(v.dist)}), השיטה תשים פקודת מכירה ב-${N(v.high - 800, 0, "")}, השיא פחות 800$.`;
+    meter(v.done, `ירידה מהשיא: ${N(Math.max(0, v.high - price))} מתוך ${N(v.high - v.confirm)}`);
+    text = `השיא של 24 השעות הוא ${N(v.high, 0, ".")} אם המחיר ירד ל-${N(v.level, 0, "")} (עוד ${N(v.dist)}), השיטה תשים פקודת מכירה ב-${N(v.high * ROBOT.short.entry, 0, "")}, השיא פחות 0.8%.`;
   } else {
     set("wait", "ממתין");
     $("sLabel").textContent = "השיא של 24 שעות";
     $("sLevel").textContent = usd(v.level, 0);
-    text = `השיטה מחכה לשיא חדש של 24 שעות, ואחריו לירידה של 1,300$ ממנו. המחיר עכשיו ${N(v.dist)} מתחת לשיא.`;
+    text = `השיטה מחכה לשיא חדש של 24 שעות, ואחריו לירידה של 1.6% ממנו. המחיר עכשיו ${N(v.dist)} מתחת לשיא.`;
   }
   $("sText").innerHTML = text;
-  const c = r.cycles[r.cycles.length - 1], sk = leviSkipShort[leviSkipShort.length - 1];
+  const c = r.cycles[r.cycles.length - 1];
   $("sLast").innerHTML = c ? `העסקה הקודמת: ${c.entries.length === 1 ? "כניסה אחת" : c.entries.length + " כניסות"}, נסגרה ${c.why === "tp" ? "ביעד הרווח" : "בסטופ"} ב${whenFull(c.end)}, `
-    + `${c.pnl >= 0 ? "רווח" : "הפסד"} של ${N(Math.abs(c.pnl) * LEVI_BASE * LEVI_LEV, 0, "")} בבסיס של 1,000$.` : "";
-  if (leviShortFrom) {
-    $("sLast").innerHTML = $("sLast").innerHTML + ` סימנתם שאין לכם שורט פתוח, אז השיטה מתחילה מ${whenFull(leviShortFrom)} ומחכה להזדמנות הבאה. `
-      + `<button type="button" class="linkbtn" onclick="setShortFrom(0)">ביטול</button>`;
-    return;
-  }
-  if (sk) $("sLast").innerHTML += ` סימנתם שלא נכנסתם לעסקה או לפקודה ב${whenFull(sk)}, אז היא לא נספרת והשיטה ממשיכה בלעדיה. `
-    + `<button type="button" class="linkbtn" onclick="setSkipShort(leviSkipShort.slice(0, -1))">ביטול הסימון</button>`;
-}
-const l84Seen = { key: null, near: null };
-function l84Alerts(LV) {
-  if (!LV) return;
-  const r = LV.r84, v = LV.v84, o = r.open;
-  const ev = o ? `open${o.since}:${o.entries.length}` : `flat${r.cycles.length}:${r.state}:${Math.round(r.entry || 0)}`;
-  const nk = v.state === "near" ? "e" + Math.round(v.level) : v.state === "trade" && v.near ? v.next.k + Math.round(v.next.level) : null;
-  if (l84Seen.key === null) { l84Seen.key = ev; l84Seen.near = nk; return; }
-  if (ev !== l84Seen.key) {
-    l84Seen.key = ev;
-    const c = r.cycles[r.cycles.length - 1];
-    if (o) notify(o.entries.length === 1 ? "שורט לוי 84 המשופר: כניסה לפי השיטה" : `שורט לוי 84 המשופר: כניסה ${o.entries.length} לפי השיטה`,
-      `במחיר ${usd(o.entries[o.entries.length - 1])}. ממוצע ${usd(o.avg)}, יעד ${usd(o.tp)}.`);
-    else if (c && Date.now() - c.end < 2 * 3600000) notify(c.why === "tp" ? "שורט לוי 84 המשופר: יעד הרווח לפי השיטה" : "שורט לוי 84 המשופר: סטופ לפי השיטה", `במחיר ${usd(c.exit)}.`);
-    else if (r.state === "armed") notify("שורט לוי 84 המשופר: פקודת מכירה לפי השיטה", `ב-${usd(r.entry)}, השיא של 24 השעות פחות 800$.`);
-  }
-  if (nk && nk !== l84Seen.near) notify(v.state === "near" ? "שורט לוי 84 המשופר: מתקרב לפקודת המכירה" : `שורט לוי 84 המשופר: מתקרב ל${LEVI_PART[v.next.k]}`,
-    `עד ${usd(v.state === "near" ? v.level : v.next.level)} נשארו ${usd(v.state === "near" ? v.dist : v.next.dist)}.`);
-  l84Seen.near = nk;
+    + `${c.pnl >= 0 ? "רווח" : "הפסד"} של ${N(Math.abs(c.pnl) * rb.base * LEVI_LEV, 2, "")} בבסיס של ${N(rb.base, 0, "")}.` : "";
 }
 const leviSeen = { key: null, near: null };
 function leviAlerts(LV) {
@@ -983,7 +1053,8 @@ function renderRule(side, a) {
   }
 }
 
-function renderHeadline(a) {
+function renderHeadline(a, LV) {
+  const trades = LV ? openTrades(LV.v, LV.v84) : [], tname = x => x.side === "short" ? "שורט 842" : "לונג 3 שנים";
   const liveSig = a.signals.find(s => s.live), ns = a.next.short, nl = a.next.long, { amt } = cfg();
   const moving = x => x.state === "armed" || x.state === "near";
   let cls = "", flag = "אין אות", head, sub, side = { label: "", big: "", bar: null, note: "" };
@@ -999,24 +1070,42 @@ function renderHeadline(a) {
     const close = nx.state === "near";
     cls = (close ? (s ? "s-near" : "l-near") : "armed") + (s ? " s" : " l");
     flag = close ? "קרוב לאות" : "דרוך";
-    head = s ? `<span class="s">שורט לוי 84 המשופר</span> ${close ? "קרוב לפקודה" : "פקודה ממתינה"}` : `<span class="l">לונג 3 שנים</span> ${close ? "קרוב לפקודה" : "פקודה ממתינה"}`;
-    sub = s ? `לפי "שורט לוי 84 המשופר" יש פקודת מכירה ב-${N(nx.level, 0, ".")} עוד ${N(nx.dist)} עלייה עד אליה (השערה, מהקובץ)`
+    head = s ? `<span class="s">שורט 842</span> ${close ? "קרוב לפקודה" : "פקודה ממתינה"}` : `<span class="l">לונג 3 שנים</span> ${close ? "קרוב לפקודה" : "פקודה ממתינה"}`;
+    sub = s ? `לפי "שורט 842" יש פקודת מכירה ב-${N(nx.level, 0, ".")} עוד ${N(nx.dist)} עלייה עד אליה (השערה)`
             : `לפי "לונג 3 שנים" יש פקודת קנייה ב-${N(nx.level, 0, ".")} עוד ${N(nx.dist)} ירידה עד אליה (השערה, מהקובץ)`;
-    side = s ? { label: "המרחק לפקודת המכירה", big: usd(nx.dist), bar: null, note: "השיא של 24 השעות פחות 800$" }
+    side = s ? { label: "המרחק לפקודת המכירה", big: usd(nx.dist), bar: null, note: "השיא של 24 השעות פחות 0.8%" }
       : { label: "המרחק לפקודת הקנייה", big: usd(nx.dist), bar: null, note: "השפל של 24 השעות ועוד 1%" };
+    if (trades.length && !shortDuringLong(LV.v, LV.v84)) sub += `. ${trades.map(x => `ב"${tname(x)}" יש עסקה פתוחה`).join(", ")}, והיא בכרטיס למטה.`;
+  } else if (trades.length) {
+    const x = trades[0], s = x.side === "short";
+    cls = "armed" + (s ? " s" : " l"); flag = "בעסקה";
+    head = trades.length > 1 ? "שתי השיטות בעסקה" : `<span class="${s ? "s" : "l"}">${tname(x)}</span> בעסקה פתוחה`;
+    sub = trades.map(t => `השיטה "${tname(t)}" כבר ${t.side === "short" ? "מכרה" : "קנתה"} ב${dayTime(t.since)}, במחיר ממוצע ${N(t.avg, 0, ".")} יעד הרווח ${N(t.tp)}${t.stop ? `, הסטופ ${N(t.stop)}` : ""}. `).join("")
+      + `אין כרגע פקודה לכניסה חדשה. זו העסקה של השיטה לפי החישוב, לא הפוזיציה שלך בבורסה.`;
+    side = { label: `יעד הרווח של ה${s ? "שורט" : "לונג"}, לפי השיטה`, big: usd(x.tp), bar: null, note: `עוד ${usd(Math.abs(x.tp - a.price))} ${s ? "ירידה" : "עלייה"} עד אליו` };
   } else if (ns.next) {
     head = "אין אות כרגע";
     sub = `המחיר כבר עבר את נקודת השורט. אם לא יהיה שיא חדש, הנקודה הבאה תהיה סביב ${N(ns.next.level)}, בעוד ${inHours(ns.next.k)}.`;
     side = { label: "הנקודה הבאה לשורט", big: usd(ns.next.level), bar: null, note: `צפויה ב${dayTime(ns.next.t)}, אם לא יהיה שיא חדש` };
+  } else if (!LV) {
+    head = "מחשב את מצב השיטות…"; flag = "רגע";
+    sub = "הדף מוריד את המחירים של החודשים האחרונים כדי לדעת אם שיטה נמצאת בעסקה.";
+    side = { label: "ביטקוין עכשיו", big: usd(a.price), bar: null, note: "" };
   } else {
-    head = "אין פקודה ממתינה";
-    sub = "אף אחת משתי השיטות לא מחכה עכשיו לפקודה. מה כל אחת מחכה לו, ואם יש עסקה פתוחה, כתוב בשני הכרטיסים למטה.";
+    head = "אין עסקה ואין פקודה ממתינה";
+    sub = "אף אחת משתי השיטות לא נמצאת עכשיו בעסקה, ואין לה פקודה לכניסה חדשה. למה כל אחת מחכה, כתוב בשני הכרטיסים למטה.";
     side = { label: "ביטקוין עכשיו", big: usd(a.price), bar: null, note: "" };
   }
   $("now").className = cls;
   $("flag").textContent = flag;
   $("verdict").innerHTML = head;
   $("heroSub").innerHTML = sub;
+  const both = LV && shortDuringLong(LV.v, LV.v84);
+  $("bothBox").hidden = !both;
+  if (both) $("bothBox").innerHTML = `<h3>יש התראה לשורט, למרות שהלונג פתוח</h3>`
+    + `<p>${both.kind === "order" ? `לפי "שורט 842" יש פקודת מכירה ב-${N(both.level, 0, ".")}` : `השיטה "שורט 842" כבר נכנסה לשורט, במחיר ממוצע ${N(both.level, 0, ".")}`} `
+    + `הלונג של השיטה ממשיך לפי הכללים שלו: ממוצע ${N(LV.v.avg, 0, ",")} יעד ${N(LV.v.tp)}${LV.v.stop ? `, סטופ ${N(LV.v.stop)}` : ""}.</p>`
+    + `<p class="small">מה קרה בעבר, לפי "שורט לוי 84 המשופר" (842 עוד לא נבדק בזה): ב-58 עסקאות לונג שהייתה בהן התראת שורט (2022 עד 2026), 78% נגמרו ברווח. במצב דומה, בלי קשר להתראה: 79%. כלומר ההתראה לא הפכה את הלונג לבטוח יותר. השערה, לא המלצה.</p>`;
   $("hsLabel").textContent = side.label; $("hsBig").textContent = side.big; $("hsNote").textContent = side.note;
   $("hsBarBox").hidden = side.bar === null;
   if (side.bar !== null) $("hsFill").style.width = (side.bar * 100).toFixed(1) + "%";
@@ -1034,7 +1123,7 @@ function renderMap(a) {
   $("map").innerHTML =
     `<div class="map-band" style="left:${X(a.ll).toFixed(2)}%;width:${(X(a.hh) - X(a.ll)).toFixed(2)}%"></div>` +
     `<div class="map-zone" style="left:${zoneA.toFixed(2)}%;width:${(zoneB - zoneA).toFixed(2)}%"></div>` +
-    at("lvl short" + (close && sx > lx ? " row2" : ""), a.sLevel, `<span class="tag">שורט לוי 84 המשופר <span class="v">${fmt(a.sLevel)}</span></span><i class="tick"></i>`) +
+    at("lvl short" + (close && sx > lx ? " row2" : ""), a.sLevel, `<span class="tag">שורט 842 <span class="v">${fmt(a.sLevel)}</span></span><i class="tick"></i>`) +
     at("lvl long" + (close && lx >= sx ? " row2" : ""), a.lLevel, `<span class="tag">לונג 3 שנים <span class="v">${fmt(a.lLevel)}</span></span><i class="tick"></i>`) +
     at("px", a.price, `<i class="ball"></i><span class="tag">עכשיו <span class="v">${fmt(a.price)}</span></span>`) +
     at("end", a.ll, `שפל 24 שעות <span class="v">${fmt(a.ll)}</span>`) +
@@ -1246,16 +1335,17 @@ function render() {
   $("customNote").hidden = !custom;
   if (custom) $("customNote").innerHTML = `מוצג כלל שונה מלוי8: <b class="num">${usd(amt)}</b> ו-<b class="num">${hours}</b> שעות, במקום 800$ ו-24 שעות. זה "מה היה אילו". <button type="button" onclick="resetRule()">חזרה לכלל של לוי8</button>`;
   showOutputs();
-  const liveSig = renderHeadline(a);
+  const liveSig = renderHeadline(a, LV);
   renderMap(a);
-  renderL84(LV, a.price); l84Alerts(LV); renderLevi(LV, a.price); leviAlerts(LV);
+  renderRobot(LV);
+  renderShort(LV, a.price); renderLevi(LV, a.price); leviAlerts(LV);
   renderFall(a.price); renderTaker();
   const tr = lastTrade(state, amt, hours, Date.now());
   renderTrade(tr);
 
   const events = LV ? methodEvents(LV.r, LV.r84) : [];
   $("signals").innerHTML = events.length ? events.slice(-6).reverse().map(e =>
-    `<div class="srow"><span class="sbadge ${e.side}">${e.side === "short" ? "שורט לוי 84" : "לונג 3 שנים"}</span>` +
+    `<div class="srow"><span class="sbadge ${e.side}">${e.side === "short" ? "שורט 842" : "לונג 3 שנים"}</span>` +
       `<span class="num">${usd(e.price)}</span><span class="swhen">ב${whenFull(e.t)}</span><span>${EVENT_NAME[e.kind]}</span></div>`
   ).join("") : `<span class="muted">${LV ? "אין כניסות או יציאות בתקופה שנבדקה." : "טוען נרות של 125 ימים…"}</span>`;
 
@@ -1418,6 +1508,7 @@ function posCard(i, x) {
     + `<p class="mx-he" dir="rtl">${s.used > 0
       ? `המחיר עשה ${(s.used * 100).toFixed(0)}% מהדרך מהמחיר הממוצע לליקווידציה. עוד ${N(away, dp)} (${s.toLiq.toFixed(1)}%) ${long ? "ירידה" : "עלייה"} עד שם.`
       : `הפוזיציה ברווח: המחיר ${long ? "מעל" : "מתחת ל"}מחיר הממוצע. הליקווידציה רחוקה ${N(away, dp)}.`}</p>`
+    + (x.rows.extra > 0 ? `<p class="mx-he" dir="rtl">מתוך המרג'ין: ${N(x.rows.entry, 2)} כניסה, ו-${N(x.rows.extra, 2)} מרווח ביטחון שהוספת. מרווח הביטחון מרחיק את הליקווידציה, ולא נספר ביעד הרווח ובכניסות העתידיות. אם המחיר מגיע לליקווידציה, גם הוא נמחק.</p>` : "")
     + tipsBlock(x, price)
     + `<p class="mx-he mx-note" dir="rtl">${note} * Margin Ratio מחושב כמו ב-MEXC${rate != null && +x.s.posMr > 0 ? ", לפי האחוז שהועתק מהמסך" : ""}.</p></div>`;
 }
@@ -1594,6 +1685,279 @@ function pcPoint(e) {
 }
 function pcLeave() { if (pc.hover < 0) return; pc.hover = -1; $("pcHover").textContent = ""; drawPc(); }
 
+const ph = { method: "long", hover: -1, geo: null, key: null, live: null };
+try { const m = localStorage.getItem("btcProfit"); if (["long", "short", "both"].includes(m)) ph.method = m; } catch (e) {}
+const PH_NAME = { short: "לוי 84 המשופר שורט", long: "לוי 27-5-92 לונג", both: "שילוב מנצח" };
+const signed = x => (x >= 0 ? "+" : "−") + usd(Math.abs(x));
+const phDate = t => new Date(t).toLocaleDateString("he-IL", { timeZone: TZ, day: "numeric", month: "numeric", year: "numeric" });
+function phLive() {
+  if (!leviHist || !state) return ph.live;
+  const bars = mergeBars([leviHist, state], 0).slice(0, -1); if (bars.length < 500) return ph.live;
+  const key = bars[bars.length - 1].t + ":" + bars.length;
+  if (ph.key !== key) { const from = bars[400].t, l = levi(bars, from), s = levi84(bars, from); ph.key = key; 
+    ph.live = { from, long: l.cycles, short: s.cycles, open: { long: l.open, short: s.open } };
+    if (typeof PROFIT_HISTORY !== "undefined" && from <= PROFIT_HISTORY.until) {
+      const until = PROFIT_HISTORY.until, y = new Date(until + ilOffset(until) * 60000).getUTCFullYear();
+      const sofar = m => { const v = profitHistory(PROFIT_HISTORY, null, m).years.find(x => x.year === y); return v ? v.pnl : 0; };
+      ph.live.need = { long: accountNeed(bars, { long: l.log }, until, sofar("long")), short: accountNeed(bars, { short: s.log }, until, sofar("short")),
+        both: accountNeed(bars, { long: l.log, short: s.log }, until, sofar("both")) };
+    } }
+  return ph.live;
+}
+function drawProfit() {
+  if (typeof PROFIT_HISTORY === "undefined") { $("phOpen").textContent = "קובץ ההיסטוריה (history.js) חסר, אז אין מה להציג."; return; }
+  const live = phLive(), r = profitHistory(PROFIT_HISTORY, live, ph.method), tone = x => x >= 0 ? "up" : "down";
+  $("phTotal").innerHTML = `<span class="${tone(r.total)}">${signed(r.total)}</span>`;
+  $("phCount").textContent = fmt(r.count); $("phWon").textContent = r.count ? Math.round(r.won / r.count * 100) + "%" : "…";
+  $("phDrop").innerHTML = `<span class="down">${signed(r.drop)}</span>`; $("phWorst").innerHTML = `<span class="down">${signed(r.worst)}</span>`;
+  $("phDrop").title = r.dropAt ? `${phDate(r.dropFrom)} עד ${phDate(r.dropAt)}, כולל הפסד פתוח באמצע עסקה (בערך)` : "";
+  $("phRows").innerHTML = r.years.map(y => `<tr><td class="num">${y.year}</td><td class="num ${tone(y.pnl)}">${signed(y.pnl)}</td><td class="num">${y.count}</td><td class="num">${y.count ? Math.round(y.won / y.count * 100) + "%" : "–"}</td><td class="num">${y.need ? usd(y.need) : "–"}</td></tr>`).join("");
+  const price = state ? state[state.length - 1].c : 0, parts = [];
+  if (live && price) for (const side of ph.method === "both" ? ["long", "short"] : [ph.method]) {
+    const o = live.open[side]; if (!o) continue;
+    const pnl = (side === "long" ? 1 : -1) * (price / o.avg - 1) * o.size * LEVI_BASE * LEVI_LEV;
+    parts.push(`${side === "long" ? "לונג" : "שורט"}: ${pnl >= 0 ? "רווח" : "הפסד"} פתוח של ${N(Math.abs(pnl))}`);
+  }
+  $("phOpen").innerHTML = (parts.length ? `עסקה שעדיין פתוחה לפי השיטה, ולא נספרה בסיכום. ${parts.join(". ")}. ` : "")
+    + `נספרות כל העסקאות של השיטה, גם כאלה שסימנתם "לא נכנסתי". השנה היא לפי יום הסגירה.`
+    + (r.stale ? ` שימו לב: קובץ ההיסטוריה ישן (עד ${phDate(PROFIT_HISTORY.until)}), וחסרות עסקאות אחריו.` : "");
+
+  const cv = $("ph"), dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight; if (!W) return;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const muted = css("--muted"), line = css("--line"), acc = css("--accent"), surf = css("--surface"), cl = css("--long"), cs = css("--short"), ink = css("--ink");
+  const padL = 8, padR = 78, padT = 14, padB = 24, bottom = H - padB, t0 = PROFIT_HISTORY.from, t1 = Date.now();
+  const main = { m: ph.method, c: ph.method === "both" ? acc : ph.method === "long" ? cl : cs, r };
+  const lines = ph.method === "both" ? [{ m: "long", c: cl, r: profitHistory(PROFIT_HISTORY, live, "long") }, { m: "short", c: cs, r: profitHistory(PROFIT_HISTORY, live, "short") }, main] : [main];
+  let lo = Math.min(0, ...lines.flatMap(x => x.r.trades.map(t => t.total))), hi = Math.max(0, ...lines.flatMap(x => x.r.trades.map(t => t.total)));
+  const mg = (hi - lo) * 0.06 || 100; lo -= mg; hi += mg;
+  const X = t => padL + (t - t0) / (t1 - t0) * (W - padL - padR), Y = v => padT + (bottom - padT) * (hi - v) / (hi - lo);
+  ph.geo = { X, trades: r.trades };
+  g.font = `12px ${css("--font-num")}`; g.textBaseline = "middle"; g.textAlign = "left"; g.lineWidth = 1;
+  const gs = [500, 1000, 2500, 5000, 10000, 25000, 50000, 100000].find(s => (hi - lo) / s <= 6) || 250000, tagY = Y(r.total);
+  for (let v = Math.ceil(lo / gs) * gs; v < hi; v += gs) {
+    g.strokeStyle = v === 0 ? muted : line; g.beginPath(); g.moveTo(padL, Y(v)); g.lineTo(W - padR, Y(v)); g.stroke();
+    if (Math.abs(tagY - Y(v)) > 15) { g.fillStyle = muted; g.fillText((v < 0 ? "-" : "") + usd(Math.abs(v)), W - padR + 6, Y(v)); }
+  }
+  g.textAlign = "center"; g.textBaseline = "alphabetic";
+  for (let y = 2023; ; y++) { const t = Date.UTC(y, 0, 1) - 2 * HOUR, z = Math.min(Date.UTC(y + 1, 0, 1) - 2 * HOUR, t1); if (t >= t1) break;
+    if (y > 2023) { g.strokeStyle = line; g.beginPath(); g.moveTo(X(t), padT); g.lineTo(X(t), bottom); g.stroke(); }
+    if (X(z) - X(t) > 36) { g.fillStyle = muted; g.fillText(String(y), (X(t) + X(z)) / 2, H - 6); } }
+  for (const x of lines) { g.strokeStyle = x.c; g.lineWidth = x === main ? 2.2 : 1.2; g.beginPath(); g.moveTo(X(t0), Y(0)); let v = 0;
+    for (const t of x.r.trades) { g.lineTo(X(t.end), Y(v)); v = t.total; g.lineTo(X(t.end), Y(v)); } g.lineTo(X(t1), Y(v)); g.stroke(); }
+  g.font = `700 13px ${css("--font-body")}`; g.textAlign = "right"; g.textBaseline = "middle"; g.direction = "rtl";
+  const names = lines.map(x => ({ c: x.c, text: PH_NAME[x.m], y: Y(x.r.total) - 15 })).sort((p, q) => p.y - q.y);
+  names.forEach((x, i) => { x.y = Math.max(x.y, i ? names[i - 1].y + 19 : padT + 8); });
+  for (let i = names.length - 1, top = bottom - 10; i >= 0; i--) { names[i].y = Math.min(names[i].y, top); top = names[i].y - 19; }
+  for (const x of names) { const w = g.measureText(x.text).width, right = W - padR - 4;
+    g.globalAlpha = 0.85; g.fillStyle = surf; g.fillRect(right - w - 4, x.y - 9, w + 8, 18); g.globalAlpha = 1; g.fillStyle = x.c; g.fillText(x.text, right, x.y); }
+  g.direction = "ltr"; g.font = `12px ${css("--font-num")}`;
+  const h = r.trades[ph.hover];
+  if (h) { g.strokeStyle = muted; g.lineWidth = 1; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(X(h.end), padT); g.lineTo(X(h.end), bottom); g.stroke(); g.setLineDash([]);
+    g.fillStyle = ink; g.beginPath(); g.arc(X(h.end), Y(h.total), 4, 0, Math.PI * 2); g.fill(); }
+  g.textAlign = "left"; g.textBaseline = "middle"; g.fillStyle = main.c; g.fillRect(W - padR + 2, tagY - 8.5, padR - 2, 17); g.fillStyle = surf; g.fillText((r.total < 0 ? "-" : "") + usd(Math.abs(r.total)), W - padR + 6, tagY + 0.5);
+}
+function phPoint(e) {
+  if (!ph.geo || !ph.geo.trades.length) return;
+  const x = e.clientX - $("ph").getBoundingClientRect().left, ts = ph.geo.trades;
+  let i = 0; ts.forEach((t, k) => { if (Math.abs(ph.geo.X(t.end) - x) < Math.abs(ph.geo.X(ts[i].end) - x)) i = k; });
+  if (i === ph.hover) return;
+  ph.hover = i; const t = ts[i];
+  $("phHover").innerHTML = `${t.side === "long" ? "לונג" : "שורט"}, נסגרה ב-${phDate(t.end)} ${t.why === "tp" ? "ביעד הרווח" : "בסטופ"}, ${t.n === 1 ? "כניסה אחת" : t.n + " כניסות"}: ${t.pnl >= 0 ? "רווח" : "הפסד"} של ${N(Math.abs(t.pnl))}. סך הכול עד אז: <b class="num ${t.total >= 0 ? "up" : "down"}">${signed(t.total)}</b>`;
+  drawProfit();
+}
+function phLeave() { if (ph.hover < 0) return; ph.hover = -1; $("phHover").textContent = ""; drawProfit(); }
+function phChoose(m) {
+  ph.method = m; ph.hover = -1; $("phHover").textContent = "";
+  document.querySelectorAll("[data-method]").forEach(b => b.setAttribute("aria-pressed", b.dataset.method === m));
+  try { localStorage.setItem("btcProfit", m); } catch (e) {}
+  drawProfit();
+}
+document.querySelectorAll("[data-method]").forEach(b => b.addEventListener("click", () => phChoose(b.dataset.method)));
+$("ph").addEventListener("pointermove", phPoint); $("ph").addEventListener("pointerdown", phPoint); $("ph").addEventListener("pointerleave", phLeave);
+
+const RB_FROM = Date.UTC(2026, 11, 31, 14);
+const RB_NAME = { combo: "COMBO", auto: "AUTO", long: "LONG", short: "SHORT" };
+const RB_PAST = { auto: [270574, 71978, 22264, 59584, 82748, 34000, 202, 91, -31009], combo: [147480, 30111, 1551, 20727, 92236, 2856, 224, 86, -53980],
+  long: [89939, -99663, 47077, 59584, 84310, -1369, 201, 88, -102833], short: [119272, 71978, -20604, 7854, 17782, 42262, 152, 85, -32025] };
+const rb = { mode: "combo", view: "now", base: 10, from: RB_FROM, key: null, r: null, sw: null, bars: null, alerted: {}, fills: null };
+try { const x = JSON.parse(localStorage.getItem("btcRobot") || "{}"); if (RB_NAME[x.mode]) rb.mode = x.mode; if (x.base > 0) rb.base = x.base; if (x.from > 0) rb.from = x.from; } catch (e) {}
+const rbSave = () => { try { localStorage.setItem("btcRobot", JSON.stringify({ mode: rb.mode, base: rb.base, from: rb.from })); } catch (e) {} };
+const rbDate = t => new Date(t).toLocaleDateString("he-IL", { timeZone: TZ, day: "numeric", month: "numeric", year: "numeric" });
+const rbPct = (x, d = 2) => `<span class="num">${x >= 0 ? "+" : "−"}${Math.abs(x).toFixed(d)}%</span>`;
+function rbWork() {
+  if (!leviHist || !state) return false;
+  const bars = mergeBars([leviHist, state], 0).slice(0, -1); if (bars.length < 700) return false;
+  const day = cycDays && cycDays.length ? cycDays[cycDays.length - 1].t : 0, key = [bars[bars.length - 1].t, bars.length, rb.mode, rb.from, day].join("|");
+  if (rb.key === key) return true;
+  rb.key = key; rb.bars = bars; rb.sw = cycDays ? robotSwitch(cycDays) : null;
+  const from = Math.max(rb.from, bars[600].t);
+  let opt = { allow: rb.mode === "combo" ? "both" : rb.mode };
+  if (rb.mode === "auto") { const ev = rb.sw ? rb.sw.events : [], was = ev.filter(e => e[0] <= from).pop(); opt = { allow: was ? was[1] : "short", flips: ev.filter(e => e[0] > from) }; }
+  rb.r = robot(bars, from, opt); rb.start = from;
+  return true;
+}
+const rbLine = (name, v, price, bold) => `<dt>${bold ? `<b>${name}</b>` : name}</dt><dd class="num">${v == null ? "אין" : bold ? `<b>${usd(v)}</b>` : usd(v)}</dd><dd class="d">${v == null ? "" : `${rbPct((v / price - 1) * 100)} · <span class="num">${v >= price ? "+" : "−"}${usd(Math.abs(v - price))}</span>`}</dd>`;
+function rbTrade(tr, price) {
+  const unit = rb.base * LEVI_LEV, pnl = robotPnl(tr, price) * unit, R = ROBOT[tr.side], up = tr.side === "long" ? -1 : 1;
+  const next = robotLadder(tr.side, tr.entries, tr.days).filter(x => !x.done);
+  return `<div class="sep">בעסקה מ-${dayTime(tr.since)}, ${tr.n === 1 ? "כניסה אחת" : tr.n + " כניסות"} מתוך ${R.sizes.length}. ${pnl >= 0 ? "רווח" : "הפסד"} פתוח: ${N(Math.abs(pnl), 2)}</div>`
+    + rbLine("ממוצע", tr.avg, price) + rbLine("יעד", tr.tp, price, true) + (tr.tp5 ? rbLine("מכירת הכניסה החמישית", tr.tp5, price) : "") + rbLine("סטופ", tr.stop, price)
+    + next.map(x => rbLine("מיצוע, כניסה " + x.k, x.price, price)).join("");
+}
+function rbIf(side, entry, price, title) {
+  const x = robotLadder(side, [entry], 0);
+  return `<div class="sep">${title}</div>` + rbLine("יעד", x[0].tp, price) + rbLine("סטופ", x[0].stop, price) + x.slice(1).map(y => rbLine("מיצוע, כניסה " + y.k, y.price, price)).join("");
+}
+function rbStatus(side) {
+  const r = rb.r, tr = r.trade, can = r.allow === "both" || r.allow === side;
+  if (tr && tr.side === side) return ["armed", "בעסקה"];
+  if (tr) return ["wait", "מבוטל: בעסקה בצד השני"];
+  if (!can) return ["wait", "כבוי במצב הזה"];
+  if (r.order[side]) return ["near", "פקודה ממתינה"];
+  if (r.coolUntil) return ["wait", "המתנה אחרי הפסד"];
+  return ["wait", "מחכה לאישור"];
+}
+function rbCard(side, price) {
+  const r = rb.r, L = side === "long", tr = r.trade && r.trade.side === side ? r.trade : null, ord = r.order[side], [cls, txt] = rbStatus(side), base = L ? r.low : r.high;
+  const plan = L ? base * ROBOT.long.entry : base * ROBOT.short.entry, sig = r.signal[side];
+  let html = `<div class="head"><h3>${L ? "LONG 27" : "SHORT 842"}</h3><span class="pill ${cls}">${txt}</span></div><dl>`
+    + rbLine(L ? "שפל 24 שעות" : "שיא 24 שעות", base, price) + rbLine(L ? "רמת האישור (+1.625%)" : "רמת האישור (−1.6%)", r.confirm[side], price)
+    + (L ? rbLine("EMA 200", r.ema, price) : "");
+  if (tr) html += rbTrade(tr, price);
+  else {
+    const o = ord || sig;
+    html += o ? rbLine((ord ? "פקודה ממתינה" : "סיגנל (בלי פקודה)") + (L ? ", שפל +1%" : ", שיא −0.8%"), o.entry, price, true) + rbLine(L ? "ביטול, מתחת לשפל" : "ביטול, שיא +10$", o.cancel, price)
+      : rbLine(L ? "הפקודה אם יאושר (שפל +1%)" : "הפקודה אם יאושר (שיא −0.8%)", plan, price);
+    html += rbIf(side, o ? o.entry : plan, price, o ? "אם יתמלא" : "אם יאושר ויתמלא");
+  }
+  html += "</dl>";
+  if (L) html += `<p class="small">${r.ok ? "הסינון מתיר: הנר האחרון נסגר מעל EMA 200." : "הסינון חוסם: הנר האחרון נסגר מתחת ל-EMA 200, ובזמן כזה אין כניסת לונג חדשה."}${r.rebuy && !tr ? " אחרי הרווח האחרון, הרובוט יקנה שוב בסגירה הראשונה מעל EMA 200." : ""}</p>`;
+  return html;
+}
+function rbSignals(price) {
+  const r = rb.r;
+  return `<div class="head"><h3>SIGNALS</h3></div>` + ["long", "short"].map(s => {
+    const x = r.signal[s], d = x ? Math.abs(x.entry / price - 1) * 100 : null, close = x && d <= ROBOT.near, on = r.order[s];
+    return `<p><b class="${s === "long" ? "up" : "down"}">${s === "long" ? "LONG 27" : "SHORT 842"}</b>: ` + (x ? `<b>ARMED</b> ב-${N(x.entry, 0, ",")} במרחק ${rbPct((x.entry / price - 1) * 100)}.`
+      + (close ? ` <b class="${s === "long" ? "up" : "down"}">קרוב: פחות מ-0.5%.</b>` : "") + (on ? "" : ` לרובוט אין כרגע פקודה בצד הזה (${rbStatus(s)[1]}).`) : `מחכה לאישור ב-${N(r.confirm[s])}.`) + `</p>`;
+  }).join("") + `<p class="small muted">שני הצדדים מוצגים תמיד, בכל מצב. כשסיגנל במרחק 0.5% או פחות יש התראה (לפי ההגדרה של הצליל וההתראות). מי שמתמלא ראשון תופס את העסקה, והשני מתבטל.${r.coolUntil ? ` אחרי הפסד אין סיגנל חדש עד ${dayTime(r.coolUntil)}.` : ""}</p>`;
+}
+function rbSwitch() {
+  const w = rb.sw; if (!w) return `<div class="head"><h3>MODE / SWITCH</h3></div><p class="muted">טוען נרות יומיים…</p>`;
+  const why = { month: "הבדיקה החודשית", days: "ממוצע 30 הימים", plus: "כלל הפלוס" }[w.why], row = (a, b) => `<dt>${a}</dt><dd class="num">${b}</dd><dd class="d"></dd>`;
+  return `<div class="head"><h3>MODE / SWITCH</h3><span class="pill ${w.side === "long" ? "armed" : "near"}">${w.side === "long" ? "LONG" : "SHORT"}</span></div>`
+    + `<p>המתג האוטומטי אומר <b class="${w.side === "long" ? "up" : "down"}">${w.side === "long" ? "לונג" : "שורט"}</b>${w.decided ? ` מאז ${rbDate(w.since)}, לפי ${why} (${rbPct(w.value)})` : " (ברירת המחדל, עוד לא הוכרע)"}. `
+    + (rb.mode === "auto" ? "במצב AUTO הוא קובע את הצד." : rb.mode === "combo" ? "במצב COMBO הוא רק מוצג, ולא משנה כלום." : "בתצוגה הזאת הוא לא מופעל.") + `</p><dl>`
+    + row("ממוצע הפער בחודש הקודם (±5%)", rbPct(w.month)) + row("ממוצע הפער ב-30 ימים (±8%)", rbPct(w.avg30)) + row("הפער אתמול", rbPct(w.gap))
+    + row("הסגירה אתמול", usd(w.close)) + row("ממוצע 30 ימים", usd(w.sma30)) + row("הסגירה מול הממוצע (+22% ללונג)", rbPct(w.above)) + `</dl>`;
+}
+function rbRows(price) {
+  const r = rb.r, unit = rb.base * LEVI_LEV, tr = r.trade;
+  $("rbRows").innerHTML = ["long", "short"].filter(s => !tr || tr.side === s).map(s => {
+    const o = r.order[s] || r.signal[s], first = o ? o.entry : s === "long" ? r.low * ROBOT.long.entry : r.high * ROBOT.short.entry;
+    return robotLadder(s, tr ? tr.entries : [first], tr ? tr.days : 0).map(x => `<tr class="${tr && x.done ? "done" : ""}"><td class="${s === "long" ? "up" : "down"}">${s === "long" ? "לונג" : "שורט"}</td><td class="num">${x.k}${tr && x.done ? " ✓" : ""}</td><td class="num">${usd(x.price)}</td><td>${rbPct((x.price / price - 1) * 100)}</td>`
+      + `<td class="num">${usd(x.units * unit)}</td><td class="num">${usd(x.units * rb.base)}</td><td class="num">${usd(x.avg)}</td><td class="num">${usd(x.tp)}</td><td class="num">${x.stop ? usd(x.stop) : "אין"}</td></tr>`).join("");
+  }).join("");
+  $("rbLadderNote").innerHTML = `${tr ? "✓ כבר מולאה. " : "אין עסקה, אז זה מה שיקרה אם הכניסה הראשונה תתמלא. "}עסקה מלאה: לונג ${N(16 * unit)} (מרג'ין ${N(16 * rb.base, 0, ")")}, שורט ${N(8 * unit)} (מרג'ין ${N(8 * rb.base, 0, ")")}. היעד והסטופ הם אחרי אותה כניסה. עם 3 או 4 כניסות בלונג אין סטופ עד יום 40, ועם 3 כניסות בשורט אין סטופ.`;
+}
+function rbLevels() {
+  const r = rb.r, tr = r.trade, out = [{ v: r.low, n: "שפל 24 שעות", c: "--muted" }, { v: r.high, n: "שיא 24 שעות", c: "--muted" }, { v: r.ema, n: "EMA 200", c: "--accent" }];
+  const C = s => s === "long" ? "--long" : "--short", add = (s, rows, avg) => { const c = C(s), at = rows.filter(x => x.done).pop();
+    if (avg) out.push({ v: at.avg, n: "ממוצע", c }); out.push({ v: at.tp, n: "יעד", c }); if (at.stop) out.push({ v: at.stop, n: "סטופ", c });
+    rows.filter(x => !x.done).forEach(x => out.push({ v: x.price, n: "מיצוע " + x.k, c, dash: true })); };
+  if (rb.view === "now") {
+    if (tr) add(tr.side, robotLadder(tr.side, tr.entries, tr.days), true);
+    for (const s of ["long", "short"]) if (r.order[s]) out.push({ v: r.order[s].entry, n: s === "long" ? "קנייה ממתינה" : "מכירה ממתינה", c: C(s) });
+  } else { const s = rb.view, o = r.order[s] || r.signal[s], e = o ? o.entry : s === "long" ? r.low * ROBOT.long.entry : r.high * ROBOT.short.entry;
+    out.push({ v: e, n: s === "long" ? "כניסת לונג" : "כניסת שורט", c: C(s) }); add(s, robotLadder(s, [e], 0), false); }
+  return out;
+}
+function rbCanvas(id) {
+  const cv = $(id), dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight; if (!W) return null;
+  cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); return { g, W, H };
+}
+function rbDraw(price) {
+  const k = rbCanvas("rbChart"); if (!k) return; const { g, W, H } = k, all = mergeBars([rb.bars, state], 0), bars = all.slice(-96), lv = rbLevels();
+  let e = null; const ema = all.map(b => e = e === null ? b.c : e + 2 / (ROBOT.ema + 1) * (b.c - e)).slice(-96);
+  let lo = Math.min(...bars.map(b => b.l), ...lv.map(x => x.v)), hi = Math.max(...bars.map(b => b.h), ...lv.map(x => x.v)); const mg = (hi - lo) * 0.05; lo -= mg; hi += mg;
+  const padL = 8, padR = 74, padT = 12, bottom = H - 24, cw = (W - padL - padR) / bars.length, X = i => padL + cw * (i + 0.5), Y = v => padT + (bottom - padT) * (hi - v) / (hi - lo);
+  const muted = css("--muted"), ink = css("--ink"), surf = css("--surface"), acc = css("--accent");
+  g.lineWidth = 1; bars.forEach((b, i) => { g.strokeStyle = g.fillStyle = b.c >= b.o ? muted : ink; g.beginPath(); g.moveTo(X(i), Y(b.h)); g.lineTo(X(i), Y(b.l)); g.stroke();
+    const y = Y(Math.max(b.o, b.c)); g.fillRect(X(i) - cw * 0.35, y, Math.max(1, cw * 0.7), Math.max(1, Y(Math.min(b.o, b.c)) - y)); });
+  g.strokeStyle = acc; g.lineWidth = 1.5; g.beginPath(); ema.forEach((v, i) => i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v))); g.stroke();
+  g.font = `12px ${css("--font-num")}`; g.textBaseline = "alphabetic"; g.textAlign = "center"; g.fillStyle = muted; let lastX = -99;
+  bars.forEach((b, i) => { const d = ilParts(b.t); if (d.m === 0 && d.h % 12 === 0 && X(i) - lastX > 60 && X(i) > 24) { g.fillText(d.h ? "12:00" : `${d.day}.${d.month}`, X(i), H - 6); lastX = X(i); } });
+  const place = xs => { xs.sort((a, b) => a.y - b.y); xs.forEach((x, i) => { x.ty = Math.max(x.y, i ? xs[i - 1].ty + 17 : padT + 8); }); for (let i = xs.length - 1, top = bottom - 4; i >= 0; i--) { xs[i].ty = Math.min(xs[i].ty, top); top = xs[i].ty - 17; } return xs; };
+  g.textBaseline = "middle";
+  for (const x of place([...lv, { v: price, n: "", c: "--accent", now: true }].map(x => ({ ...x, y: Y(x.v) })))) {
+    const c = css(x.c); if (x.n !== "EMA 200") { g.strokeStyle = c; g.lineWidth = x.dash || x.now ? 1 : 1.8; g.setLineDash(x.dash ? [6, 4] : x.now ? [2, 3] : []); g.beginPath(); g.moveTo(padL, x.y); g.lineTo(W - padR, x.y); g.stroke(); g.setLineDash([]); }
+    if (x.n) { g.font = `13px ${css("--font-body")}`; g.direction = "rtl"; g.textAlign = "right"; const w = g.measureText(x.n).width; g.globalAlpha = 0.85; g.fillStyle = surf; g.fillRect(padL + 2, x.ty - 8, w + 8, 16); g.globalAlpha = 1; g.fillStyle = c; g.fillText(x.n, padL + 6 + w, x.ty); g.direction = "ltr"; }
+    g.font = `12px ${css("--font-num")}`; g.textAlign = "left"; if (x.now) { g.fillStyle = c; g.fillRect(W - padR + 2, x.ty - 8, padR - 4, 16); g.fillStyle = surf; } else g.fillStyle = c; g.fillText(fmt(x.v), W - padR + 7, x.ty);
+  }
+}
+function rbGapDraw() {
+  const k = rb.sw && rbCanvas("rbGap"); if (!k) return; const { g, W, H } = k, xs = rb.sw.gaps.slice(-400), padL = 8, padR = 52, padT = 10, bottom = H - 22;
+  const m = Math.max(10, ...xs.map(x => Math.abs(x.g))) * 1.05, X = i => padL + i / (xs.length - 1) * (W - padL - padR), Y = v => padT + (bottom - padT) * (m - v) / (2 * m);
+  g.font = `12px ${css("--font-num")}`; g.textBaseline = "middle"; g.textAlign = "left"; g.lineWidth = 1;
+  for (const v of [-8, -5, 0, 5, 8]) { g.strokeStyle = css(v ? "--line" : "--muted"); g.beginPath(); g.moveTo(padL, Y(v)); g.lineTo(W - padR, Y(v)); g.stroke(); if (Math.abs(v) !== 5) { g.fillStyle = css("--muted"); g.fillText((v > 0 ? "+" : "") + v + "%", W - padR + 6, Y(v)); } }
+  for (let i = 1; i < xs.length; i++) { g.strokeStyle = css(xs[i].g >= 0 ? "--long" : "--short"); g.lineWidth = 1.8; g.beginPath(); g.moveTo(X(i - 1), Y(xs[i - 1].g)); g.lineTo(X(i), Y(xs[i].g)); g.stroke(); }
+  g.textAlign = "center"; g.textBaseline = "alphabetic"; g.fillStyle = css("--muted"); let last = -99;
+  xs.forEach((x, i) => { const d = new Date(x.t); if (d.getUTCDate() === 1 && X(i) - last > 60 && X(i) > 24 && X(i) < W - padR - 20) { g.fillText(`${d.getUTCMonth() + 1}.${d.getUTCFullYear() % 100}`, X(i), H - 6); last = X(i); } });
+}
+function rbAlerts(price, LV) {
+  const r = rb.r, note = s => s === "short" && LV && LV.v.state === "trade" ? " שימו לב: גם הלונג של השיטה פתוח עכשיו." : "", key = rb.mode + rb.from, n = r.log.length;
+  if (!rb.fills || rb.fills.key !== key) rb.fills = { key, n };
+  if (n > rb.fills.n) { const e = r.log[n - 1], s = e.side === "long" ? "לונג 27" : "שורט 842";
+    notify(`הרובוט 3.5: ${{ entry: "כניסה", dca: "מיצוע", tp: "יעד הרווח", tp5: "מכירת הכניסה החמישית", stop: "סטופ", flip: "סגירה בהיפוך המתג" }[e.kind]}, ${s}`, `לפי החישוב, במחיר ${usd(e.price)}.${note(e.side)}`); }
+  rb.fills.n = n;
+  for (const s of ["long", "short"]) { const o = r.order[s], id = o ? Math.round(o.entry) : null;
+    if (rb.fills[s] !== undefined && id && rb.fills[s] !== id) notify(`הרובוט 3.5: פקודה חדשה, ${s === "long" ? "לונג 27" : "שורט 842"}`, `לפי החישוב, ב-${usd(o.entry)}.${note(s)}`);
+    rb.fills[s] = id; }
+  const tr = r.trade, nx = tr && ["tp", "dca", "stop"].filter(k => tr[k]).map(k => [k, tr[k], Math.abs(tr[k] / price - 1) * 100]).sort((a, b) => a[2] - b[2])[0];
+  const nk = nx && nx[2] <= ROBOT.near ? nx[0] + Math.round(nx[1]) : null;
+  if (rb.fills.next !== undefined && nk && nk !== rb.fills.next) notify(`הרובוט 3.5: מתקרב ל${LEVI_PART[nx[0]]}, ${tr.side === "long" ? "לונג 27" : "שורט 842"}`, `${usd(nx[1])}, במרחק ${nx[2].toFixed(2)}%.`);
+  rb.fills.next = nk;
+  for (const s of ["long", "short"]) { const x = r.signal[s], d = x ? Math.abs(x.entry / price - 1) * 100 : 99, id = x ? Math.round(x.entry) : null;
+    if (x && d <= ROBOT.near && rb.alerted[s] !== id) { rb.alerted[s] = id; notify(`הרובוט 3.5: סיגנל ${s === "long" ? "לונג 27" : "שורט 842"} קרוב`, `${usd(x.entry)}, במרחק ${d.toFixed(2)}%.${r.order[s] ? "" : " לרובוט אין כרגע פקודה בצד הזה."}`); }
+    else if (d > ROBOT.near * 2) rb.alerted[s] = null; }
+}
+function renderRobot(LV) {
+  if (!rbWork()) { $("rbState").textContent = "טוען נרות…"; return; }
+  const price = state[state.length - 1].c, r = rb.r, tr = r.trade;
+  $("rbPrice").textContent = usd(price, 2);
+  $("rbState").innerHTML = tr ? `<span class="${tr.side === "long" ? "up" : "down"}">בעסקה: ${tr.side === "long" ? "לונג" : "שורט"}</span>` : "FLAT (אין עסקה)";
+  $("rbMode").textContent = RB_NAME[rb.mode] + (rb.sw ? ` · auto: ${rb.sw.side === "long" ? "LONG" : "SHORT"}` : "");
+  $("rbAt").textContent = new Date().toLocaleTimeString("he-IL", { timeZone: TZ });
+  $("rbNote").innerHTML = `החישוב מתחיל מ-${new Date(rb.start).toLocaleString("he-IL", { timeZone: TZ, day: "numeric", month: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" })}. עסקה שהאסטרטגיה פתחה לפני זה לא נספרת ולא חוסמת. אם הרובוט עלה בשעה אחרת, משנים אותה כאן, כי זה קובע אם מוצגת עסקה.`
+    + (rb.start !== rb.from ? ` <b>התאריך שנבחר ישן מדי:</b> הדף מחזיק 125 ימים.` : "");
+  $("rbLong").innerHTML = rbCard("long", price); $("rbShort").innerHTML = rbCard("short", price);
+  $("rbSignals").innerHTML = rbSignals(price); $("rbSwitch").innerHTML = rbSwitch();
+  rbRows(price); rbDraw(price); rbGapDraw(); if (LV) rbAlerts(price, LV);
+}
+function rbButtons() {
+  document.querySelectorAll("[data-rbmode]").forEach(b => b.setAttribute("aria-pressed", b.dataset.rbmode === rb.mode));
+  document.querySelectorAll("[data-rbview]").forEach(b => b.setAttribute("aria-pressed", b.dataset.rbview === rb.view));
+  $("rbPastRows").innerHTML = Object.entries(RB_PAST).map(([m, x]) => `<tr class="${m === rb.mode ? "now" : ""}"><td><b>${RB_NAME[m]}</b></td>` + x.map((v, i) => i === 6 ? `<td class="num">${v}</td>` : i === 7 ? `<td class="num">${v}%</td>` : `<td class="num ${v >= 0 ? "up" : "down"}">${v >= 0 ? "+" : "−"}${usd(Math.abs(v))}</td>`).join("") + "</tr>").join("");
+}
+const rbLocal = t => new Date(t + ilOffset(t) * 60000).toISOString().slice(0, 16);
+function rbInit() {
+  $("rbBase").value = rb.base; $("rbFrom").value = rbLocal(rb.from);
+  document.querySelectorAll("[data-rbmode]").forEach(b => b.addEventListener("click", () => { rb.mode = b.dataset.rbmode; rbSave(); rbButtons(); renderRobot(); }));
+  document.querySelectorAll("[data-rbview]").forEach(b => b.addEventListener("click", () => { rb.view = b.dataset.rbview; rbButtons(); renderRobot(); }));
+  $("rbBase").addEventListener("input", () => { const v = +$("rbBase").value; if (v > 0) { rb.base = v; rbSave(); render(); } });
+  $("rbFrom").addEventListener("change", () => { const t = Date.parse($("rbFrom").value + ":00Z"); if (!t) return; setRobotFrom(t - ilOffset(t - 7200000) * 60000); });
+  const L = ROBOT.long, S = ROBOT.short, p = xs => xs.map(x => x + "%").join(", ");
+  $("rbParams").innerHTML = [["נרות, מינוף, חשבון", "30 דקות, 17x, Cross, פוזיציה אחת בכל רגע"], ["מצב", "trade_mode = combo, auto = yes, auto_overrides_combo = no, wait_pre_start_trade = no"],
+    ["לונג: אישור / כניסה / ביטול", `שפל +${L.conf}% / שפל × ${L.entry} / ${L.cancel}% מתחת לשפל`], ["לונג: סינון", `סגירה מעל EMA ${ROBOT.ema}`], ["לונג: גדלים ומיצוע", `${L.sizes.join(", ")} / ${p(L.dca)}`],
+    ["לונג: סטופ", `${ROBOT.sl}%, עם 1, 2 או 5 כניסות, ותמיד מיום 40`], ["לונג: כניסה חמישית", `נמכרת לבד ב-+${ROBOT.last}% מהממוצע`], ["לונג: אחרי יעד", "קונים שוב בסגירת נר מעל EMA 200"],
+    ["שורט: אישור / כניסה / ביטול", `שיא −${S.conf}% / שיא × ${S.entry} / שיא +${S.cancel}$`], ["שורט: גדלים ומיצוע", `${S.sizes.join(", ")} / ${p(S.dca)}`], ["שורט: סטופ", `${ROBOT.sl}%, חוץ מ-3 כניסות`],
+    ["יעד", `${ROBOT.tp[0]}%, מיום 20: ${ROBOT.tp[1]}%, מיום 40: ${ROBOT.tp[2]}%`], ["אחרי הפסד", "8 שעות בלי סיגנל חדש"], ["התראת סיגנל", `${ROBOT.near}% או פחות`],
+    ["מתג: פער", "SMA7 / SMA30 − 1, סגירות יומיות, UTC"], ["מתג: חודשי / 30 ימים / פלוס", `±${SWITCH.month}% / ±${SWITCH.days}% / סגירה +${SWITCH.plus}% מעל SMA30 → לונג`], ["מתג: היסטוריה", `${SWITCH.back} ימים, ואם לא הוכרע: שורט`]]
+    .map(([a, b]) => `<tr><td>${a}</td><td dir="auto">${b}</td></tr>`).join("");
+  rbButtons();
+}
+
 function beep() {
   if ($("sound").value === "off" || !audio) return;
   try { const o = audio.createOscillator(), v = audio.createGain(); o.frequency.value = 880; v.gain.value = 0.15; o.connect(v); v.connect(audio.destination); o.start(); o.stop(audio.currentTime + 0.6); } catch (e) {}
@@ -1607,7 +1971,7 @@ function notify(title, body) {
 var cycDays = null, cycAlerted = {};
 const ilDate = t => new Date(t).toLocaleDateString("he-IL", { timeZone: TZ, day: "numeric", month: "long", year: "numeric" });
 async function loadCycle() {
-  try { cycDays = await getBars("1d", 1000); renderCycle(); }
+  try { cycDays = await getBars("1d", 1000); renderCycle(); renderRobot(); }
   catch (e) { if (!cycDays) $("cycText").textContent = "אין כרגע חיבור לנרות היומיים. מנסה שוב בעוד שעה."; }
 }
 function renderCycle() {
@@ -1744,17 +2108,17 @@ document.querySelectorAll("[data-range]").forEach(b => b.addEventListener("click
 document.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => { pc.step = b.dataset.step; pcChoose(true); }));
 $("pc").addEventListener("pointermove", pcPoint);
 $("pc").addEventListener("pointerleave", pcLeave);
-window.addEventListener("resize", () => { render(); drawPc(); });
+window.addEventListener("resize", () => { render(); drawPc(); drawProfit(); });
 function showTheme() { const dark = document.documentElement.dataset.theme !== "light"; $("themeBtn").textContent = dark ? "☀ תצוגה בהירה" : "☾ תצוגה כהה"; }
 $("themeBtn").addEventListener("click", () => {
   const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
   document.documentElement.dataset.theme = next;
   try { localStorage.setItem("btcTheme", next); } catch (e) {}
-  showTheme(); render(); renderFlows(); renderFG(); drawPc();
+  showTheme(); render(); renderFlows(); renderFG(); drawPc(); drawProfit();
 });
 showTheme();
 
-tick(); tickDaily(); tickLevi(); setInterval(tickLevi, 600000); stream(); tickFlows(); tickFG(); pcChoose(false);
+tick(); tickDaily(); tickLevi(); setInterval(tickLevi, 600000); rbInit(); renderRobot(); phChoose(ph.method); setInterval(drawProfit, 30000); setTimeout(drawProfit, 5000); stream(); tickFlows(); tickFG(); pcChoose(false);
 setInterval(tick, 10000); setInterval(tickDaily, 600000); setInterval(tickFlows, 1800000); setInterval(tickFG, 3600000); setInterval(loadPc, 30000);
 </script>
 </body>
