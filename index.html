@@ -272,7 +272,9 @@ canvas{width:100%;height:400px;display:block}
 .rb dl .sep{grid-column:1/-1;border-top:1px solid var(--line);margin-top:4px;padding-top:6px;color:var(--ink);font-weight:600}
 .rbin{display:flex;flex-direction:column;font-size:.86rem;color:var(--muted);gap:3px}
 .rbin input{max-width:240px}
-@media (max-width:520px){.rb dl{grid-template-columns:1fr auto}.rb dt{grid-row:span 2}.rb dd.num,.rb dd.d{grid-column:2;text-align:left}.rbin{width:100%}.rbin input{max-width:none;width:100%}}
+@media (max-width:520px){.rb dl{grid-template-columns:1fr auto}.rb dt{grid-row:span 2}.rb dd.num,.rb dd.d{grid-column:2;text-align:left}.rbin{width:100%}.rbin input{max-width:100%;width:100%}}
+.rbin{min-width:0} .rbin input{box-sizing:border-box;min-width:0;min-height:40px}
+#rbFrom{-webkit-appearance:none;appearance:none;direction:rtl;text-align:right} #rbFrom::-webkit-date-and-time-value{text-align:right}
 #rbGap{height:220px}
 #rbLadder td,#rbPast td{white-space:nowrap}
 #rbLadder tr.done td{background:var(--tint)}
@@ -441,10 +443,10 @@ footer .disc{color:var(--ink);font-weight:700}
     <p id="rbNote" class="small"></p>
   </div>
   <div class="rbgrid">
-    <div class="panel rb short" id="rbShort"></div>
-    <div class="panel rb long" id="rbLong"></div>
-    <div class="panel rb" id="rbSignals"></div>
-    <div class="panel rb" id="rbSwitch"></div>
+    <div class="panel rb short" id="rbShort"><p class="muted">טוען נרות…</p></div>
+    <div class="panel rb long" id="rbLong"><p class="muted">טוען נרות…</p></div>
+    <div class="panel rb" id="rbSignals"><p class="muted">טוען נרות…</p></div>
+    <div class="panel rb" id="rbSwitch"><p class="muted">טוען נרות…</p></div>
   </div>
   <div class="panel rbwide">
     <div class="pcbar"><h3>גרף 30 דקות עם הרמות</h3><span class="seg" role="group" aria-label="אילו רמות להציג">
@@ -787,8 +789,8 @@ footer .disc{color:var(--ink);font-weight:700}
 </main>
 
 
-<script src="logic.js"></script>
-<script src="history.js"></script>
+<script src="logic.js?v=c77a96f943"></script>
+<script src="history.js?v=06dcb0421f"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -861,8 +863,7 @@ function setRobotFrom(t) { rb.from = t; rbSave(); $("rbFrom").value = rbLocal(t)
 async function tickLevi() {
   await loadSkip();
   try {
-    const step = 1800000, end = Math.floor(Date.now() / step) * step, lists = [];
-    for (let k = 5; k >= 0; k--) { const e = end - k * 1000 * step; lists.push(await getRange("30m", e - 999 * step, e, 1000)); }
+    const step = 1800000, end = Math.floor(Date.now() / step) * step, lists = await Promise.all([5, 4, 3, 2, 1, 0].map(k => { const e = end - k * 1000 * step; return getRange("30m", e - 999 * step, e, 1000); }));
     leviHist = mergeBars(lists, 0); leviCache.key = null; render();
   } catch (e) {}
 }
